@@ -85,8 +85,8 @@ h2 small{color:var(--faint);font-weight:400;margin-left:6px}
 #chTop select,#chTop input{background:#0f1115;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:13px var(--sans)}
 #chBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
 @media(max-width:900px){#chBody{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
-#chGrid{overflow:auto;padding:14px 18px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-content:start}
-#chGrid button{padding:0;border:2px solid var(--line);border-radius:9px;background:#000;cursor:pointer;overflow:hidden;text-align:left;color:var(--ink)}
+#chGrid{overflow:auto;padding:14px 18px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content}
+#chGrid button{padding:0;border:2px solid var(--line);border-radius:9px;background:#000;cursor:pointer;overflow:hidden;min-height:max-content;text-align:left;color:var(--ink)}
 #chGrid button:hover{border-color:var(--acc)}#chGrid button.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 #chGrid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 #chGrid span{display:block;padding:5px 8px;font:11px var(--mono);color:var(--dim);background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -388,13 +388,13 @@ function openChooser(k,preId){
 function chList(){
   const regs=(document.querySelector(`#circ .node[data-k="${CH.k}"]`)||{dataset:{}}).dataset.regs;
   const R=(regs||'').split(',').filter(Boolean), sc=$('#chScope').value, r=$('#chRat').value, m=$('#chMag').value, q=$('#chTxt').value.toLowerCase();
-  return CAT.filter(e=>(sc==='all'||R.includes(e.region))&&(!r||String(e.rat)===r)&&(!m||e.mag===m)&&(!q||e.src.toLowerCase().includes(q)));
+  return CAT.filter(e=>(sc==='all'||R.includes(e.region))&&(!r||String(e.rat)===r)&&(!m||e.mag===m)&&(!q||e.src.toLowerCase().includes(q))).sort((a,b)=>((b.cohort==='Scope 11-28')-(a.cohort==='Scope 11-28'))||(!!a.q-!!b.q));
 }
 function chDraw(){
   const L=chList(); CH.list=L; $('#chCount').textContent=L.length+' images';
   const G=$('#chGrid'); G.innerHTML='';
   if(!L.length){G.innerHTML='<div class="empty">No images named for this node. Switch the first menu to "all images".</div>';return;}
-  L.forEach(e=>{const b=el('button',{title:e.src},`<img loading="lazy" src="f/${e.id}_t.jpg" alt=""><span>rat ${e.rat} · ${magLab(e.mag)} · ${e.src}</span>`); b.dataset.id=e.id; if(CH.cur&&CH.cur.id===e.id) b.classList.add('sel'); b.onclick=()=>chSelect(e); G.appendChild(b);});
+  L.forEach(e=>{const b=el('button',{title:e.src},`<img loading="lazy" src="f/${e.id}_t.jpg" alt=""><span>${e.cohort==='Scope 11-28'?'<b style="color:var(--gold,#d8b25a)">NEW</b> ':''}${e.rat==='11-28 scope'?'':'rat '+e.rat+' · '}${magLab(e.mag)} · ${e.src}${e.q?' · blurry':''}</span>`); b.dataset.id=e.id; if(CH.cur&&CH.cur.id===e.id) b.classList.add('sel'); b.onclick=()=>chSelect(e); G.appendChild(b);});
 }
 ['chScope','chRat','chMag'].forEach(i=>$('#'+i).onchange=chDraw); $('#chTxt').oninput=chDraw;
 $('#chClose').onclick=()=>$('#ch').classList.remove('open');
