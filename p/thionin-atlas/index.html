@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thionin Section Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, precise, quiet; a reference you consult at the bench.
+   IDEA: a stereotaxic atlas plate: one large section, numbered structures, a legend column.
+   PICTURE: the stained coronal section itself, pannable and zoomable, with numbered pins.
+   COLOUR and TYPE: thionin violet + myelin magenta on white; night = deep ink. Inter Tight / Inter.
+   LAYOUT: plate tabs on top, section left (wide), legend + detail card right; stacks under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0e17);--panel:light-dark(#f5f3fb,#18162a);--ink:light-dark(#1b1830,#ecebf5);--mute:light-dark(#5d5a72,#a9a6bf);--line:light-dark(#dcd8ea,#2d2a45);--vi:light-dark(#4b3aa8,#a99bff);--mg:light-dark(#b0307f,#f07ac0);--hi:#1f8a4c;--md:#c98a00;--lo:#c8323c;--art:#7a7a86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(26px,3.4vw,40px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
+header{padding:22px max(4vw,16px) 8px}
+header p{margin:0;color:var(--mute);max-width:72ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(4vw,16px)}
+nav button{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--vi);color:#fff;border-color:var(--vi)}
+nav button:focus-visible,.ctl button:focus-visible,.legend button:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:4px max(4vw,16px) 32px;max-width:1500px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.plate{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none;height:min(72vh,760px);cursor:grab}
+.plate.drag{cursor:grabbing}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.stage img{display:block;user-select:none;-webkit-user-drag:none}
+.ov{position:absolute;left:0;top:0;pointer-events:none}
+.ov.wm{mix-blend-mode:multiply}
+svg.rg{position:absolute;left:0;top:0;overflow:visible}
+svg.rg .r{fill:rgba(31,138,76,.10);stroke:#1f8a4c;stroke-width:2.5;vector-effect:non-scaling-stroke;cursor:pointer;pointer-events:all}
+svg.rg .r.z{fill:rgba(201,138,0,.12);stroke:#c98a00;stroke-dasharray:6 4}
+svg.rg .r.sel{stroke:var(--mg);stroke-width:4;fill:rgba(176,48,127,.16)}
+svg.rg text{font:600 15px Inter,sans-serif;fill:#14122a;paint-order:stroke;stroke:#fff;stroke-width:4px;pointer-events:none;text-anchor:middle}
+.plate:not(.pins) .pin{display:none}
+.layers{display:grid;gap:2px;margin-bottom:8px}
+.layers input[type=range]{width:100%;accent-color:var(--vi);min-height:32px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:2px}
+.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2px solid #fff;color:#fff;font:600 12px/22px Inter,sans-serif;text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.45);padding:0}
+.pin.sel{outline:3px solid var(--mg);outline-offset:2px;z-index:2}
+.pin .tag{position:absolute;left:30px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(20,18,36,.88);color:#fff;font:500 12px Inter,sans-serif;padding:3px 7px;border-radius:5px;pointer-events:none;display:none}
+.pin:hover .tag,.pin.sel .tag,.plate.tags .pin .tag{display:block}
+.ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.ctl button{width:44px;height:44px;border-radius:8px;border:1px solid #cfcbe0;background:#fff;color:#1b1830;font:600 18px Inter,sans-serif;cursor:pointer}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin:10px 2px 0}
+.meta b{color:var(--ink);font-weight:600}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font:700 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
+.card .conf{font-size:13px;font-weight:600}
+.card p{margin:8px 0 0;font-size:15px}
+.legend{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+.legend button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:15px Inter,sans-serif;padding:9px 4px;min-height:44px;cursor:pointer}
+.legend button[aria-current=true]{background:color-mix(in srgb,var(--vi) 14%,transparent)}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;color:#fff;font:600 12px/24px Inter,sans-serif;text-align:center}
+.keyrow{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.keyrow span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+label.tg{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
+label.tg input{width:20px;height:20px;accent-color:var(--vi)}
+footer{padding:0 max(4vw,16px) 28px;color:var(--mute);font-size:13px;max-width:900px}
+@media(max-width:600px){.plate{height:auto;aspect-ratio:3/2.4}.pin{width:20px;height:20px;font-size:10px;line-height:16px}.ctl button{width:40px;height:40px}}
+@media(prefers-reduced-motion:no-preference){.stage{transition:transform .18s ease-out}.plate.drag .stage{transition:none}}
+</style></head><body>
+<header><h1>Thionin section atlas, PN rat 3</h1>
+<p>Metachromatic thionin: Nissl substance stains blue-violet, myelin pink-magenta. Drag to pan, scroll or use the buttons to zoom. The overlay outlines major regions and traces white matter and dense cell layers straight from the stain colours; tap a region or a legend entry for a description.</p></header>
+<nav id="tabs" aria-label="Plates"></nav>
+<main>
+ <section>
+  <div class="plate" id="plate"><div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zfit" aria-label="Fit section">&#8634;</button></div><div class="stage" id="stage"></div></div>
+  <div class="meta" id="meta"></div>
+ </section>
+ <aside>
+  <div class="card" id="detail"></div>
+  <div class="card">
+   <div class="keyrow"><span style="--c:var(--hi)">confident</span><span style="--c:var(--md)">probable</span><span style="--c:var(--lo)">tentative / search zone</span><span style="--c:var(--art)">artifact</span></div>
+   <div class="layers">
+    <label class="tg"><input type="checkbox" id="lyRg" checked> <span class="sw" style="background:#1f8a4c"></span>Region outlines</label>
+    <label class="tg"><input type="checkbox" id="lyWm" checked> <span class="sw" style="background:#ff28a0"></span>White matter (myelin, from the stain)</label>
+    <label class="tg"><input type="checkbox" id="lyCl" checked> <span class="sw" style="background:#283cff"></span>Dense cell layers (from the stain)</label>
+    <label class="tg" style="display:block">Overlay opacity <input type="range" id="op" min="0" max="100" value="55"></label>
+    <label class="tg"><input type="checkbox" id="lyPin"> Numbered pins (all structures)</label>
+    <label class="tg"><input type="checkbox" id="tags"> Pin names on the section</label>
+   </div>
+   <ul class="legend" id="legend"></ul>
+  </div>
+ </aside>
+</main>
+<footer>Bregma levels and identifications are estimates from visible landmarks only (hippocampus, internal capsule, ventricles, fiber tracts) and have not been checked against a registered atlas. Region outlines are drawn by eye and approximate; the white-matter and cell-layer layers are computed from stain colour and are exact to the image. Dashed amber circles mark where to look at higher magnification, not confirmed nuclei. Images: whole-slide scans, 25 Nov 2026.</footer>
+<script>
+{
+const REG={"secB": [["hpc", "Hippocampus", [[350, 170], [470, 130], [620, 170], [640, 290], [520, 300], [380, 290]]], ["hpc", "Hippocampus", [[650, 170], [820, 130], [940, 190], [930, 290], [800, 300], [650, 290]]], ["th", "Thalamus", [[430, 320], [620, 330], [820, 320], [860, 420], [760, 520], [620, 560], [500, 540], [440, 470]]], ["cpu", "Caudate-putamen", [[180, 330], [260, 330], [340, 420], [450, 520], [400, 580], [260, 580], [170, 470]]], ["cpu", "Caudate-putamen", [[970, 330], [1060, 380], [1090, 520], [980, 590], [870, 540], [950, 460]]], ["hy", "Hypothalamus", [[550, 590], [710, 590], [730, 680], [630, 700], [530, 680]]], ["epn", "EPN search zone", [[430, 480, 34]]]], "secC": [["hpc", "Hippocampus", [[330, 150], [460, 115], [620, 160], [650, 250], [640, 320], [520, 300], [400, 300], [340, 250]]], ["hpc", "Hippocampus", [[660, 160], [820, 140], [950, 190], [960, 300], [860, 320], [700, 320], [660, 250]]], ["th", "Thalamus", [[420, 300], [620, 330], [840, 330], [880, 420], [780, 520], [640, 560], [520, 540], [450, 480], [410, 400]]], ["cpu", "Caudate-putamen", [[170, 300], [260, 290], [330, 420], [450, 540], [380, 600], [250, 580], [170, 480]]], ["cpu", "Caudate-putamen", [[1000, 350], [1100, 420], [1100, 560], [980, 600], [880, 560], [950, 480]]], ["hy", "Hypothalamus", [[540, 560], [720, 560], [760, 680], [620, 720], [500, 690]]], ["amg", "Amygdala", [[300, 620], [450, 600], [500, 700], [380, 740], [290, 700]]]], "secD": [["hpc", "Hippocampus", [[300, 220], [440, 190], [600, 230], [610, 320], [460, 340], [320, 320]]], ["hpc", "Hippocampus", [[630, 220], [800, 190], [930, 250], [930, 330], [780, 340], [640, 320]]], ["th", "Thalamus", [[370, 360], [560, 370], [800, 380], [900, 460], [780, 560], [600, 580], [470, 560], [370, 470]]], ["cpu", "Caudate-putamen tail", [[170, 430], [250, 420], [310, 520], [260, 640], [180, 620]]], ["amg", "Amygdala region", [[790, 520], [980, 520], [1070, 600], [980, 680], [820, 660]]], ["stn", "STN search zone", [[480, 555, 34]]]]};
+const LABELS={"secB": [["cx", "Neocortex", 90, 400, "high"], ["cc", "Corpus callosum / external capsule", 230, 300, "high"], ["ca1", "Hippocampus CA1", 450, 160, "high"], ["dg", "Dentate gyrus", 520, 262, "high"], ["lv", "Lateral ventricle", 330, 268, "medium"], ["fi", "Fimbria", 385, 300, "medium"], ["cpu", "Caudate-putamen (caudal)", 255, 470, "medium"], ["ic", "Internal capsule", 345, 420, "medium"], ["epn", "EPN search zone", 430, 480, "low"], ["th", "Thalamus", 600, 440, "high"], ["sm", "Stria medullaris (likely)", 565, 355, "low"], ["mt", "Mammillothalamic tract (likely)", 515, 515, "low"], ["f", "Fornix (likely)", 570, 545, "low"], ["3v", "Third ventricle", 632, 565, "high"], ["hy", "Hypothalamus", 630, 650, "medium"], ["pir", "Piriform cortex", 170, 720, "medium"], ["opt", "Optic tract (likely)", 290, 790, "low"], ["x1", "Artifact: tissue tear", 870, 430, "art"], ["x2", "Artifact: folded fragment", 640, 715, "art"]], "secC": [["cx", "Neocortex", 80, 430, "high"], ["cc", "Corpus callosum / external capsule", 250, 225, "high"], ["ca1", "Hippocampus CA1", 420, 140, "high"], ["dg", "Dentate gyrus", 545, 250, "high"], ["lv", "Lateral ventricle", 315, 230, "medium"], ["fi", "Fimbria", 370, 275, "medium"], ["cpu", "Caudate-putamen (caudal)", 230, 420, "medium"], ["ic", "Internal capsule", 400, 440, "medium"], ["th", "Thalamus", 640, 440, "high"], ["sm", "Stria medullaris (likely)", 590, 345, "low"], ["mt", "Mammillothalamic tract (likely)", 515, 525, "low"], ["f", "Fornix (likely)", 560, 550, "low"], ["3v", "Third ventricle", 625, 575, "high"], ["hy", "Hypothalamus", 640, 640, "medium"], ["amg", "Amygdala (basolateral region)", 390, 690, "low"], ["pir", "Piriform cortex", 200, 725, "medium"], ["x1", "Artifact: tissue tear", 805, 455, "art"], ["x2", "Artifact: detached fragment", 612, 770, "art"]], "secD": [["ca1", "Hippocampus CA1", 430, 210, "high"], ["dg", "Dentate gyrus", 480, 290, "high"], ["cc", "Corpus callosum / external capsule", 520, 150, "medium"], ["th", "Thalamus", 600, 470, "medium"], ["ic", "Internal capsule", 300, 470, "medium"], ["cp", "Cerebral peduncle (likely)", 420, 585, "low"], ["stn", "STN search zone", 480, 555, "low"], ["cpu", "Caudate-putamen tail (likely)", 220, 520, "low"], ["amg", "Amygdala / ventral temporal region", 880, 600, "low"], ["x1", "Artifact: tissue hole", 210, 420, "art"], ["x2", "Artifact: fiber on coverslip", 250, 180, "art"]]};
+const PLATES=[
+ {id:'plate-1',key:'secB',name:'Plate 1',bregma:'about −2.0 to −2.5 mm',note:'Dorsal hippocampus over the thalamus; the internal capsule runs as a pink diagonal band, with caudal caudate-putamen fiber bundles lateral to it. EPN, if present at this level, sits as small cell islands inside the internal capsule.'},
+ {id:'plate-2',key:'secC',name:'Plate 2',bregma:'about −2.3 to −2.8 mm',note:'Similar level, slightly caudal: the basolateral amygdala and piriform cortex appear as dense blue bands ventrolaterally.'},
+ {id:'plate-3',key:'secD',name:'Plate 3',bregma:'about −3.3 to −3.8 mm',note:'The internal capsule curves ventrally into the cerebral peduncle. STN should sit as a compact dense lens on the dorsomedial edge of the peduncle; check the red zone at 10x and 40x.'},
+ {id:'qc',key:'secA',name:'QC example',bregma:'about −2.0 mm',note:'Same slide, weaker metachromasia (little pink) plus mounting bubbles and a fiber on the coverslip. Kept as a comparison of what to avoid, not labelled.'}];
+const INFO={
+ hpc:['Hippocampus','CA1 and dentate gyrus show as dark-blue cell lines (traced in blue by the overlay) inside a pink frame of alveus, fimbria and corpus callosum.'],
+ hy:['Hypothalamus','Cell-dense grey matter around the ventral third ventricle.'],
+ cx:['Neocortex','Layered grey matter forming the outer shell. In this stain the layers show as bands of blue cell bodies; large layer 5 pyramidal neurons project to striatum and, via the hyperdirect path, to STN.'],
+ cc:['Corpus callosum / external capsule','Strong pink-magenta myelinated band arching over the hippocampus and down the lateral side of the striatum. The clearest demonstration of metachromasia on the slide.'],
+ ca1:['Hippocampus CA1','Thin dark-blue line of tightly packed pyramidal cell bodies following the outer arc of the hippocampus.'],
+ dg:['Dentate gyrus','The inner V or C-shaped dark-blue granule cell layer, nested inside CA3/CA1.'],
+ lv:['Lateral ventricle','White, cell-free slit at the lateral edge of the hippocampus.'],
+ fi:['Fimbria','Pink fiber band along the lateral and ventral edge of the hippocampus; carries hippocampal output into the fornix.'],
+ cpu:['Caudate-putamen (caudal)','Speckled field of medium-sized neurons broken by small pink fiber bundles (corticofugal axons passing to the internal capsule). The striped texture is the striatal signature.'],
+ ic:['Internal capsule','Broad pink fiber tract running diagonally between striatum and thalamus; carries corticofugal and thalamocortical axons. Continues ventrally as the cerebral peduncle.'],
+ epn:['EPN search zone','Entopeduncular nucleus (rat equivalent of GPi), a basal ganglia output nucleus. Expected as small islands of larger neurons embedded within the internal capsule at about −2.3 to −2.8. Not confirmed here: check at 10x for blue cell clusters inside the pink tract.'],
+ th:['Thalamus','Large central grey mass of evenly spaced neurons, crossed by fine fibers. Motor thalamus (VA/VL) relays basal ganglia output to cortex.'],
+ sm:['Stria medullaris (likely)','Paired pink fiber bundles at the dorsomedial edge of the thalamus, just under the hippocampal commissure. Could instead be part of the dorsal fornix; check its continuity on neighbouring sections.'],
+ mt:['Mammillothalamic tract (likely)','Paired round pink bundles in the ventral thalamus, slightly lateral to the fornix.'],
+ f:['Fornix (likely)','Paired round pink bundles close to the midline, descending toward the hypothalamus and mammillary bodies.'],
+ '3v':['Third ventricle','Narrow vertical midline slit separating the two halves of the thalamus and hypothalamus.'],
+ pir:['Piriform cortex','Dense dark-blue cell layer along the ventrolateral surface (olfactory cortex).'],
+ opt:['Optic tract (likely)','Small pink myelinated bundle on the ventrolateral surface of the brain.'],
+ amg:['Amygdala region','Dense clusters of blue cells in the ventrolateral forebrain, medial to piriform cortex. Basolateral amygdala sits here; nuclear borders need higher magnification.'],
+ cp:['Cerebral peduncle (likely)','Ventral continuation of the internal capsule as it turns toward the midbrain; pink myelin.'],
+ stn:['STN search zone','Subthalamic nucleus: a compact lens of densely packed, intensely stained spindle-shaped neurons on the dorsomedial surface of the cerebral peduncle, around −3.6 to −3.8. Not confirmed here: check this zone at 10x and 40x.'],
+ x1:['Artifact','Damage or a hole in the section, not anatomy. Exclude from any measurements.'],
+ x2:['Artifact','Folded, detached or foreign material (fragment, fiber or debris), not anatomy.']};
+const COL={high:'var(--hi)',medium:'var(--md)',low:'var(--lo)',art:'var(--art)'};
+const CONF={high:'Confident identification',medium:'Probable identification',low:'Tentative or search zone',art:'Artifact'};
+const $=id=>document.getElementById(id);
+const plate=$('plate'),stage=$('stage');
+let cur=null,sel=null,s=1,tx=0,ty=0,W=1,H=1;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function apply(){stage.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;for(const p of stage.querySelectorAll('.pin'))p.style.transform=`translate(-50%,-50%) scale(${1/s})`}
+function fit(){const r=plate.getBoundingClientRect();s=Math.min(r.width/W,r.height/H);tx=(r.width-W*s)/2;ty=(r.height-H*s)/2;apply()}
+function zoom(f,cx,cy){const r=plate.getBoundingClientRect();cx??=r.width/2;cy??=r.height/2;const ns=Math.max(0.2,Math.min(8,s*f));tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()}
+function pick(i,center){sel=i;const ls=LABELS[cur.key]||[];
+ stage.querySelectorAll('.pin').forEach((p,k)=>p.classList.toggle('sel',k===i));
+ $('legend').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-current',k===i));
+ const d=$('detail');
+ if(i==null){d.innerHTML=`<h2>${esc(cur.name)}</h2><div class="conf" style="color:var(--mute)">Bregma ${esc(cur.bregma)} (estimate)</div><p>${esc(cur.note)}</p>`;return}
+ const l=ls[i],inf=INFO[l[0]]||[l[1],''];
+ d.innerHTML=`<h2>${i+1}. ${esc(l[1])}</h2><div class="conf" style="color:${COL[l[4]]}">${CONF[l[4]]}</div><p>${esc(inf[1])}</p>`;
+ if(center){const r=plate.getBoundingClientRect();if(s<1.2){s=1.6}tx=r.width/2-l[2]*s;ty=r.height/2-l[3]*s;apply()}}
+let ovImg=null;
+function paintOv(){const c=$('ovc');if(!c||!ovImg)return;c.width=W;c.height=H;const x=c.getContext('2d');x.clearRect(0,0,W,H);
+ const wm=$('lyWm').checked,cl=$('lyCl').checked;if(!wm&&!cl)return;x.drawImage(ovImg,0,0,W,H);
+ if(!(wm&&cl)){const d=x.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const pink=a[i]>200;if((pink&&!wm)||(!pink&&!cl))a[i+3]=0}x.putImageData(d,0,0)}
+ c.style.opacity=$('op').value/100}
+function loadOv(k){ovImg=new Image();ovImg.onload=paintOv;ovImg.src=`img/${k}_wm.png`}
+function pickR(i){const r=(REG[cur.key]||[])[i],inf=INFO[r[0]]||[r[1],''];
+ stage.querySelectorAll('.r').forEach(e=>e.classList.toggle('sel',+e.dataset.r===i));
+ const isZ=r[2][0].length===3;
+ $('detail').innerHTML=`<h2>${esc(r[1])}</h2><div class="conf" style="color:${isZ?COL.low:COL.medium}">${isZ?'Search zone: check at 10x/40x':'Approximate outline, drawn by eye'}</div><p>${esc(inf[1])}</p>`}
+function show(p){cur=p;sel=null;
+ $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===p.id));
+ const ls=LABELS[p.key]||[];
+ const rg=REG[p.key]||[];
+ const poly=rg.map((r,i)=>{const pts=r[2];let shape,cx,cy;
+   if(pts[0].length===3){[cx,cy]=pts[0];shape=`<circle class="r z" data-r="${i}" cx="${cx}" cy="${cy}" r="${pts[0][2]}"/>`;cy-=pts[0][2]+10}
+   else{cx=pts.reduce((a,q)=>a+q[0],0)/pts.length;cy=pts.reduce((a,q)=>a+q[1],0)/pts.length;shape=`<polygon class="r" data-r="${i}" points="${pts.map(q=>q.join(',')).join(' ')}"/>`}
+   return shape+`<text x="${cx}" y="${cy}">${esc(r[1])}</text>`}).join('');
+ stage.innerHTML=`<img id="im" alt="${esc(p.name)} coronal section" src="img/${p.key}.jpg">`+(p.key!=='secA'?`<canvas class="ov wm" id="ovc"></canvas><svg class="rg" id="rg">${poly}</svg>`:'')+ls.map((l,i)=>`<button class="pin" data-i="${i}" style="left:${l[2]}px;top:${l[3]}px;background:${COL[l[4]]}" aria-label="${esc(l[1])}">${i+1}<span class="tag">${esc(l[1])}</span></button>`).join('');
+ $('legend').innerHTML=ls.length?ls.map((l,i)=>`<li><button data-i="${i}"><span class="dot" style="background:${COL[l[4]]}">${i+1}</span>${esc(l[1])}</button></li>`).join(''):'<li style="padding:10px 4px;color:var(--mute)">No labels on this plate.</li>';
+ $('meta').innerHTML=`<span><b>${esc(p.name)}</b></span><span>Bregma ${esc(p.bregma)} (estimate)</span><span>${ls.filter(l=>l[4]!=='art').length} structures marked</span>`;
+ const im=$('im');const go=()=>{W=im.naturalWidth;H=im.naturalHeight;const sv=$('rg');if(sv){sv.setAttribute('width',W);sv.setAttribute('height',H);sv.setAttribute('viewBox',`0 0 ${W} ${H}`);loadOv(p.key)}fit()};im.complete&&im.naturalWidth?go():im.addEventListener('load',go,{once:true});
+ pick(null);const v=$('rg');if(v&&!$('lyRg').checked)v.style.display='none'}
+$('tabs').innerHTML=PLATES.map(p=>`<button data-id="${p.id}" aria-pressed="false">${esc(p.name)}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.id}});
+stage.addEventListener('click',e=>{const b=e.target.closest('.pin');if(b)return pick(+b.dataset.i,false);const r=e.target.closest('.r');if(r)pickR(+r.dataset.r)});
+$('lyRg').addEventListener('change',e=>{const v=$('rg');if(v)v.style.display=e.target.checked?'':'none'});
+['lyWm','lyCl'].forEach(id=>$(id).addEventListener('change',paintOv));
+$('op').addEventListener('input',()=>{const c=$('ovc');if(c)c.style.opacity=$('op').value/100});
+$('lyPin').addEventListener('change',e=>plate.classList.toggle('pins',e.target.checked));
+$('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i,true)});
+$('tags').addEventListener('change',e=>plate.classList.toggle('tags',e.target.checked));
+$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1/1.4);$('zfit').onclick=fit;
+plate.addEventListener('wheel',e=>{e.preventDefault();const r=plate.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let drag=null;
+plate.addEventListener('pointerdown',e=>{if(e.target.closest('.ctl,.pin,.r'))return;drag={x:e.clientX,y:e.clientY,tx,ty};plate.classList.add('drag');plate.setPointerCapture(e.pointerId)});
+plate.addEventListener('pointermove',e=>{if(!drag)return;tx=drag.tx+e.clientX-drag.x;ty=drag.ty+e.clientY-drag.y;apply()});
+const end=()=>{drag=null;plate.classList.remove('drag')};plate.addEventListener('pointerup',end);plate.addEventListener('pointercancel',end);
+document.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoom(1.4);else if(e.key==='-')zoom(1/1.4);else if(e.key==='0')fit()});
+const route=()=>{const h=location.hash.slice(1);show(PLATES.find(p=>p.id===h)||PLATES[0])};
+window.addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{if(W>1)fit()});ro.observe(plate);
+route();
+}
+</script></body></html>

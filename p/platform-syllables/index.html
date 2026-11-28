@@ -1,0 +1,326 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Platform Syllables</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a wide timeline band; a two-column gallery of syllable cards that stacks on phones. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --ink: #1b1f24; --ink-2: #4a525c; --muted: #6c747e; --rule: #dde1e6;
+  --accent: #2a78d6; --off: #eceef1; --off-line: #d3d8de;
+  --fam-still: #2a78d6; --fam-head: #eb6834; --fam-a: #1baf7a; --fam-b: #eda100; --fam-other: #a7adb5;
+  --good: #1f7a3d; --good-bg: #e3f3e8; --weak: #8a5a00; --weak-bg: #fbf0d9; --no: #9b2c2c; --no-bg: #f8e3e3;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171b; --surface: #1c2026; --ink: #e9ecef; --ink-2: #c1c7ce; --muted: #8f98a3; --rule: #2e343c;
+  --accent: #5a9cf0; --off: #20252c; --off-line: #343b44;
+  --fam-still: #3987e5; --fam-head: #d95926; --fam-a: #199e70; --fam-b: #c98500; --fam-other: #6b727c;
+  --good: #7fd49a; --good-bg: #1d3325; --weak: #f0c46a; --weak-bg: #3a2f17; --no: #f29b9b; --no-bg: #3d2020;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #14171b; --surface: #1c2026; --ink: #e9ecef; --ink-2: #c1c7ce; --muted: #8f98a3; --rule: #2e343c;
+  --accent: #5a9cf0; --off: #20252c; --off-line: #343b44;
+  --fam-still: #3987e5; --fam-head: #d95926; --fam-a: #199e70; --fam-b: #c98500; --fam-other: #6b727c;
+  --good: #7fd49a; --good-bg: #1d3325; --weak: #f0c46a; --weak-bg: #3a2f17; --no: #f29b9b; --no-bg: #3d2020;
+  color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 48px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 17px; color: var(--ink-2); }
+.eyebrow { font: 500 12px/1.4 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 16px; min-width: 0; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.step { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.step b { font-family: var(--f-display); font-size: 15px; }
+.step span { color: var(--ink-2); font-size: 14px; }
+.tl-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.tl-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.seg-btns { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg-btns button { font: 500 13px var(--f-body); background: transparent; color: var(--ink-2); border: 0; padding: 6px 12px; cursor: pointer; }
+.seg-btns button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg-btns button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-2); }
+.tl-scroll { overflow-x: auto; }
+#tl { display: block; width: 100%; min-width: 640px; height: auto; }
+#tl text { font-family: var(--f-body); }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; line-height: 1.4; padding: 6px 8px; border-radius: 6px; max-width: 240px; z-index: 20; }
+.note { font-size: 13px; color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 13px var(--f-body); border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; scroll-margin-top: 24px; }
+.card.flash { box-shadow: 0 0 0 3px var(--accent); }
+.media { display: grid; grid-template-columns: 2fr 1fr; background: #000; }
+.media video { width: 100%; aspect-ratio: 4 / 3; display: block; object-fit: cover; background: #111; }
+.media img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.media .nomovie { color: #aaa; font-size: 13px; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 12px; text-align: center; }
+.body { padding: 14px 16px 16px; display: grid; gap: 10px; align-content: start; }
+.head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.num { font: 700 26px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.fam { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; color: var(--ink-2); }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 400 13px var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.badge { font-size: 12px; font-weight: 600; border-radius: 4px; padding: 2px 7px; }
+.b-good { color: var(--good); background: var(--good-bg); } .b-weak { color: var(--weak); background: var(--weak-bg); } .b-no { color: var(--no); background: var(--no-bg); }
+.finding { font-size: 13.5px; color: var(--ink-2); border-top: 1px solid var(--rule); padding-top: 10px; display: grid; gap: 4px; }
+.finding b { color: var(--ink); font-weight: 600; }
+figure { margin: 0; background: #ffffff; border: 1px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+figure img { width: 100%; height: auto; }
+figcaption { color: #4a525c; font-size: 13px; }
+.howto { display: grid; gap: 8px; padding-left: 20px; margin: 0; color: var(--ink-2); max-width: 70ch; }
+.caveats { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px; display: grid; gap: 8px; }
+.caveats ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); }
+.steps.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .steps, .steps.two { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:12px">
+    <div class="eyebrow">KAC Exp 3 · keypoint-MoSeq · 13 keypoints · model seed 2 of 20</div>
+    <h1>What the rats do on the platform, in syllables</h1>
+    <p class="lede">keypoint-MoSeq split every on-platform video frame into short, repeated movement units called syllables, each about a third of a second long. Below: a rat's time on the platform as a string of syllables, what each syllable looks like on video, and what differed between females and males.</p>
+  </header>
+
+  <section>
+    <h2>How to think about a syllable</h2>
+    <div class="steps">
+      <div class="step"><b>Pose in</b><span>DeepLabCut tracked 13 points on each rat (nose, ears, head, neck, shoulders, spine, hips, tail base) in every frame, 30 per second.</span></div>
+      <div class="step"><b>Pattern found</b><span>The model looked for short stretches of movement that keep recurring across all 30 rats. Nobody defined them; it learned them from the pose.</span></div>
+      <div class="step"><b>One label per frame</b><span>Every frame gets a syllable number. The numbers are only names, sorted roughly by how often the syllable starts.</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="tl-h">
+    <h2 id="tl-h">A rat's platform time as a barcode</h2>
+    <p>Each row is one rat on Test 3b (120 s trial). Each colored sliver is one syllable. Grey stretches with no color are when the rat was off the platform. Hover over a sliver to see which syllable it is, or click it to jump to that syllable's video below.</p>
+    <div class="tl-card">
+      <div class="tl-controls">
+        <div class="legend" id="legend"></div>
+        <div class="seg-btns" role="group" aria-label="Time range">
+          <button type="button" id="z120" aria-pressed="true">Full 120 s</button>
+          <button type="button" id="z30" aria-pressed="false">First 30 s</button>
+        </div>
+      </div>
+      <div class="tl-scroll"><svg id="tl" role="img" aria-label="Syllable timelines for four rats"></svg></div>
+      <p class="note">The colors group syllables into families using measured movement: how far the body rotates, how far the head swings relative to the body, and whether the body lengthens. The two females leave the platform often; the two males never leave and spend long stretches in the blue "still" family.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="gal-h">
+    <h2 id="gal-h">Each syllable, on video</h2>
+    <p>Left: a grid movie of up to 12 real instances of the syllable from different rats, each cropped and rotated so the rat faces the same way. A small white dot appears while the syllable is happening. Right: the model's average pose through the syllable, head in red and rear in yellow, rotated so the head points right.</p>
+    <div class="filters" role="group" aria-label="Filter by family" id="filters"></div>
+    <div class="gallery" id="gallery"></div>
+    <p class="note">Syllables 13 and 14 (each 1–2% of frames) have no movie or pose plot from the model and are left out here. "Seed-robust" means the same syllable shows up, with similar per-rat usage, in the other four best-scoring models.</p>
+  </section>
+
+  <section aria-labelledby="sex-h">
+    <h2 id="sex-h">Females and males use the syllables differently</h2>
+    <figure>
+      <img src="sex_usage_seed2.png" alt="Dot plot of each rat's percent of platform frames in each syllable, females in blue and males in orange, four panels for Test 3a and 3b and for all platform time and the first 30 s.">
+      <figcaption>One dot per rat; the black bar is the median. The label above a syllable counts how many of the 5 best models showed a significant sex difference in the same direction. Only "all 5" counts as a result.</figcaption>
+    </figure>
+    <ol class="howto">
+      <li><b>Look at syllable 1</b> (still, straight body) on the left of each panel: males (orange) sit higher. In Test 3b's first 30 s, the median male spends 43% of frames still, against 18% for females. This holds in all 5 models.</li>
+      <li><b>Look at syllables 6 and 7</b> (stretching out) <b>and 8</b> (fast whole-body turn): females (blue) sit higher. Syllable 7 in Test 3a (9.8% vs 2.3%) and syllable 6 in Test 3b's first 30 s (7.4% vs 1.0%) hold in all 5 models.</li>
+      <li>The "first 30 s" panels matter because females spend less total time on the platform. Comparing everyone's first 30 s removes that difference, and the pattern is still there.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="dep-h">
+    <h2 id="dep-h">What females do just before they leave</h2>
+    <figure>
+      <img src="departure_timecourse_seed2.png" alt="Line chart of four syllables' usage in the 10 seconds before females leave the platform, Test 3a and Test 3b, with dashed lines for usage at other times.">
+      <figcaption>The solid line is how often each syllable is used at that moment before leaving, averaged over rats. The dashed line is the same rats at other times on the platform. The grey band is the window from 3 s to 1 s before leaving, which was the one tested.</figcaption>
+    </figure>
+    <ol class="howto">
+      <li><b>Blue (still) drops</b> below its dashed line as departure approaches: 3.9% vs 14.4% in Test 3a, lower in 7 of 8 females.</li>
+      <li><b>Green and orange (the two stretch-out syllables) climb</b> in the last 1–2 seconds. In Test 3a the clockwise stretch (6) reaches about half of all frames in the final second.</li>
+      <li>None of this passes the statistics. With only 8–10 females who left, the test could barely reach significance even for a large effect. Read it as a pattern worth testing directly, not a result.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="more-h">
+    <h2 id="more-h">Four follow-up questions</h2>
+    <div class="steps two">
+      <div class="step"><b>Does stretching out predict leaving?</b><span><strong>In KAC, yes; in SP1, no.</strong> In KAC, when a female stretches out more than usual, her odds of leaving soon after roughly double (odds ratio 2.0), even with the last second before leaving excluded, and beyond how fast she is moving (4 of 5 models). In the independent SP1 cohort this did not replicate (odds ratio 1.1, 0 of 5 models). Treat it as a KAC-only lead.</span></div>
+      <div class="step"><b>What comes before what?</b><span><strong>Turn, then stretch, then leave.</strong> After a whole-body turn, females go on to stretch out 84% of the time, against 67% for males (all 5 models). The last syllable before a female leaves is a stretch 33% of the time, against 18% at other moments.</span></div>
+      <div class="step"><b>Does behavior change from Test 3a to 3b?</b><span><strong>Everyone gets stiller.</strong> Within the same rats, the still syllable rises by 11 percentage points on the second test (all 5 models), and stretching and fast turning fall slightly. Females and males change the same way.</span></div>
+      <div class="step"><b>Do stiller females leave less?</b><span><strong>Not clearly.</strong> In Test 3a the trend points that way (rho −0.61), but with only 14 females it doesn't survive correction, and Test 3b shows nothing. It's a null for now.</span></div>
+    </div>
+    <p class="note">Rat is the unit in every test. These are exploratory results (the same data suggested the questions). Details and numbers are in the README and <code>further/RESULTS.txt</code>.</p>
+  </section>
+
+  <section aria-labelledby="sp1-h">
+    <h2 id="sp1-h">Does it hold in a second cohort?</h2>
+    <p>SP1 (Exp 2) is a separate group of 32 rats, filmed at 10 frames per second. A new model was trained on them from scratch, without seeing the KAC rats.</p>
+    <div class="steps">
+      <div class="step"><b>Same movements found</b><span><strong>Yes.</strong> The SP1 model found its own still syllables, a stretch-out syllable (body lengthens 1.4 cm), and a mirror-image pair of whole-body turns, like KAC. At 10 fps it has no separate head-turn syllable.</span></div>
+      <div class="step"><b>Same sex difference</b><span><strong>Partly.</strong> Females again turn and stretch more and males are stiller, and overall usage differs by sex in the first 30 s in 4 of 5 models. No single syllable is significant in all 5.</span></div>
+      <div class="step"><b>Stretching predicts leaving</b><span><strong>No.</strong> 1 s ahead, stretching does not predict leaving in SP1 (0 of 5 models). In the final second it does, but that goes away once speed is accounted for.</span></div>
+    </div>
+  </section>
+
+  <section class="caveats" aria-labelledby="cav-h">
+    <h3 id="cav-h">Keep in mind</h3>
+    <ul>
+      <li>The syllable names come from measured movement (body rotation, head swing, body length), not from watching the video. Watch the movies and judge for yourself. "Clockwise" means clockwise on screen; whether that is the rat's right depends on whether the video is mirrored, which has not been checked.</li>
+      <li>Different random seeds of the model agree on only about half of the frame labels. The results above count only if they hold in all 5 top models.</li>
+      <li>The camera is overhead, so rearing looks like a shorter body, not a separate syllable.</li>
+      <li>Syllables describe body movement, not intent. Nothing here is evidence of VTE, deliberation or compulsion.</li>
+      <li>All of these analyses are exploratory: the same data suggested them.</li>
+    </ul>
+  </section>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+// Platform Syllables explainer. All content is static data written for this page; elements are built with DOM methods.
+const SYL = {
+  1:  {fam: 'still', use: 24.2, dur: 0.50, desc: 'Still. Body and head turn less than 4 degrees.', robust: 'good', rnote: 'Seed-robust (r 0.96)',
+       find: [['Sex:', 'males use more. Test 3b first 30 s: F 18% vs M 43% (all 5 models).'], ['Before leaving:', 'females use less (3.9% vs 14.4% in 3a; 9.7% vs 26.4% in 3b). Descriptive.']]},
+  0:  {fam: 'still', use: 13.9, dur: 0.23, desc: 'Near-still. Almost no turning; body lengthens slightly (0.5 cm).', robust: 'weak', rnote: 'Partly robust (r 0.66)',
+       find: [['Sex:', 'females use more in Test 3b (4 of 5 models).'], ['Before leaving:', 'rises in the last 1-2 s in 3b.']]},
+  2:  {fam: 'still', use: 11.6, dur: 0.33, desc: 'Near-still. Almost no turning; body shortens slightly (0.3 cm).', robust: 'weak', rnote: 'Partly robust (r 0.75)',
+       find: [['Sex:', 'females use more in Test 3b (4 of 5 models).']]},
+  6:  {fam: 'stretch', use: 7.0, dur: 0.40, desc: 'Stretches out: body lengthens 1.6 cm and rotates 7 degrees clockwise while the head swings back 17 degrees. Mirror image of 7.', robust: 'good', rnote: 'Seed-robust (r 0.86)',
+       find: [['Sex:', 'females use more. Test 3b first 30 s: F 7.4% vs M 1.0% (all 5 models).'], ['Before leaving:', 'climbs to about half of frames in the last second (3a). Descriptive.']]},
+  3:  {fam: 'head', use: 6.4, dur: 0.27, desc: 'Head turn anticlockwise (17 degrees); body follows by 10. Mirror image of 5.', robust: 'weak', rnote: 'Weakly robust (r 0.57)',
+       find: [['Sex:', 'no consistent difference.']]},
+  4:  {fam: 'body', use: 6.2, dur: 0.33, desc: 'Whole-body turn clockwise (22 degrees), fast; body shortens 1.4 cm. Mirror image of 8.', robust: 'weak', rnote: 'Partly robust (r 0.64)',
+       find: [['Sex:', 'females use more in Test 3b first 30 s (3 of 5 models).']]},
+  5:  {fam: 'head', use: 6.0, dur: 0.30, desc: 'Head turn clockwise (15 degrees); body follows by 9. Mirror image of 3.', robust: 'weak', rnote: 'Weakly robust (r 0.57)',
+       find: [['Sex:', 'no consistent difference.']]},
+  7:  {fam: 'stretch', use: 5.3, dur: 0.30, desc: 'Stretches out: body lengthens 1.8 cm and rotates 9 degrees anticlockwise while the head swings back 17 degrees. Mirror image of 6.', robust: 'good', rnote: 'Seed-robust (r 0.91)',
+       find: [['Sex:', 'females use more. Test 3a all time: F 9.8% vs M 2.3% (all 5 models).'], ['Before leaving:', 'peaks about 2 s before departure (3a). Descriptive.']]},
+  8:  {fam: 'body', use: 4.7, dur: 0.27, desc: 'Whole-body turn anticlockwise (23 degrees), the fastest syllable; body shortens 1.5 cm. Mirror image of 4.', robust: 'good', rnote: 'Seed-robust (r 0.88)',
+       find: [['Sex:', 'females use more in Test 3a (3 of 5 models).']]},
+  9:  {fam: 'body', use: 4.3, dur: 0.87, desc: 'Slow, sustained clockwise rotation (38 degrees).', robust: 'no', rnote: 'Not robust (r 0.17)',
+       find: [['Sex:', "no consistent difference. Not reproducible across models, so don't interpret."]]},
+  11: {fam: 'body', use: 2.3, dur: 0.93, desc: 'Slow clockwise turn (17 degrees) led by the head.', robust: 'no', rnote: 'Not robust',
+       find: [['Sex:', 'males use more (3 of 5 models in 3b). Not reproducible across models.']], nomovie: true},
+  10: {fam: 'other', use: 0.7, dur: 0.17, desc: 'Short; no turning but the body centre shifts quickly. Possibly a tracking jump. Rare.', robust: 'no', rnote: 'Rare (0.7% of frames)', find: []},
+};
+const FAM = {
+  still:   {label: 'Still / near-still', v: '--fam-still'},
+  head:    {label: 'Head turn', v: '--fam-head'},
+  stretch: {label: 'Stretch out', v: '--fam-a'},
+  body:    {label: 'Whole-body turn', v: '--fam-b'},
+  other:   {label: 'Other / rare', v: '--fam-other'},
+};
+const famOf = s => (SYL[s] ? SYL[s].fam : 'other');
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') el.className = v; else if (k === 'style') el.style.cssText = v; else el.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const swatch = (v, size = 12) => h('i', {style: `display:inline-block;width:${size}px;height:${size}px;border-radius:2px;background:var(${v});margin-right:6px;vertical-align:-1px`});
+
+// legend + filters
+const legend = document.getElementById('legend'), filters = document.getElementById('filters');
+Object.values(FAM).forEach(f => legend.append(h('span', {}, swatch(f.v), f.label)));
+let famFilter = 'all';
+const chips = [h('button', {class: 'chip', type: 'button', 'data-f': 'all', 'aria-pressed': 'true'}, 'All')]
+  .concat(Object.entries(FAM).filter(([k]) => k !== 'other')
+    .map(([k, f]) => h('button', {class: 'chip', type: 'button', 'data-f': k, 'aria-pressed': 'false'}, swatch(f.v, 9), f.label)));
+filters.append(...chips);
+function setFilter(f) {
+  famFilter = f;
+  chips.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === f)));
+  document.querySelectorAll('.card').forEach(c => { c.hidden = f !== 'all' && c.dataset.fam !== f; });
+}
+filters.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f); });
+
+// gallery
+const order = [1, 0, 2, 6, 3, 4, 5, 7, 8, 9, 11, 10];
+const BADGE = {good: 'b-good', weak: 'b-weak', no: 'b-no'};
+const gallery = document.getElementById('gallery');
+order.forEach(s => {
+  const d = SYL[s], f = FAM[d.fam];
+  const movie = d.nomovie ? h('div', {class: 'nomovie'}, 'No grid movie for this syllable')
+    : h('video', {'data-src': `grid/syllable${s}.mp4`, muted: '', loop: '', playsinline: '', preload: 'none', 'aria-label': `Grid movie of syllable ${s}`});
+  if (movie.tagName === 'VIDEO') movie.muted = true;
+  const body = h('div', {class: 'body'},
+    h('div', {class: 'head'}, h('span', {class: 'num'}, s), h('span', {class: 'fam'}, swatch(f.v, 10), f.label),
+      h('span', {class: `badge ${BADGE[d.robust]}`}, d.rnote)),
+    h('p', {}, d.desc),
+    h('div', {class: 'stats'}, h('span', {}, `${d.use.toFixed(1)}% of frames`), h('span', {}, `median ${d.dur.toFixed(2)} s`)),
+    d.find.length ? h('div', {class: 'finding'}, d.find.map(([b, t]) => h('span', {}, h('b', {}, b), ' ', t))) : null);
+  gallery.append(h('article', {class: 'card', id: `syl-${s}`, 'data-fam': d.fam},
+    h('div', {class: 'media'}, movie, h('img', {src: `traj/Syllable${s}.gif`, alt: `Average pose through syllable ${s}`, loading: 'lazy'})), body));
+});
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { if (!v.getAttribute('src')) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), {rootMargin: '200px'}) : null;
+document.querySelectorAll('video[data-src]').forEach(v => { if (io) io.observe(v); else { v.src = v.dataset.src; v.autoplay = true; } });
+
+// timeline (SVG)
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('tl'), tip = document.getElementById('tip');
+function s_(tag, attrs, text) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text != null) el.textContent = text;
+  svg.append(el); return el;
+}
+let DATA = [], T1 = 120;
+const W = 1000, LBL = 110, ROWH = 34, GAP = 14, TOP = 8, AX = 28;
+function draw() {
+  svg.replaceChildren();
+  const Hh = TOP + DATA.length * (ROWH + GAP) + AX;
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+  const x = t => LBL + (t / T1) * (W - LBL - 10);
+  DATA.forEach((r, i) => {
+    const y = TOP + i * (ROWH + GAP);
+    s_('text', {x: 0, y: y + ROWH / 2 - 3, 'font-size': 13, 'font-weight': 600, fill: css('--ink')}, r.animal.replace('KAC_', 'Rat '));
+    s_('text', {x: 0, y: y + ROWH / 2 + 13, 'font-size': 12, fill: css('--muted')}, `${r.sex} · ${r.dep.length} exits`);
+    s_('rect', {x: x(0), y, width: x(T1) - x(0), height: ROWH, fill: css('--off'), stroke: css('--off-line'), 'stroke-width': 1, rx: 3});
+    r.segs.forEach(([a, b, k]) => {
+      if (a >= T1) return; const bb = Math.min(b, T1);
+      s_('rect', {class: 'sg', 'data-k': k, 'data-a': a, 'data-b': b, x: x(a), y, width: Math.max(x(bb) - x(a), 0.6), height: ROWH,
+        fill: css(FAM[famOf(k)].v), style: 'cursor:pointer'});
+    });
+    r.dep.forEach(t => { if (t <= T1) s_('line', {x1: x(t), x2: x(t), y1: y - 4, y2: y + ROWH + 4, stroke: css('--ink'), 'stroke-width': 1.5}); });
+  });
+  const yA = TOP + DATA.length * (ROWH + GAP) + 4, step = T1 > 60 ? 20 : 5;
+  for (let t = 0; t <= T1; t += step) s_('text', {x: x(t), y: yA + 12, 'font-size': 12, 'text-anchor': 'middle', fill: css('--muted')}, `${t} s`);
+  s_('text', {x: W - 10, y: yA + 12, 'font-size': 12, 'text-anchor': 'end', fill: css('--muted')}, '| = left the platform');
+}
+svg.addEventListener('mousemove', e => {
+  const g = e.target.closest('.sg'); if (!g) { tip.hidden = true; return; }
+  const k = +g.dataset.k, a = +g.dataset.a, b = +g.dataset.b, d = SYL[k];
+  tip.replaceChildren(h('b', {}, `Syllable ${k}`), ` · ${FAM[famOf(k)].label}`, h('br'),
+    d ? d.desc : 'Rare syllable', h('br'), `${a.toFixed(1)}–${b.toFixed(1)} s (${(b - a).toFixed(2)} s)`);
+  tip.hidden = false; tip.style.left = Math.min(e.clientX + 12, innerWidth - 250) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+});
+svg.addEventListener('mouseleave', () => { tip.hidden = true; });
+svg.addEventListener('click', e => {
+  const g = e.target.closest('.sg'); if (!g) return;
+  const c = document.getElementById('syl-' + g.dataset.k); if (!c) return;
+  setFilter('all');
+  c.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
+  c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1400);
+});
+const z120 = document.getElementById('z120'), z30 = document.getElementById('z30');
+z120.onclick = () => { T1 = 120; z120.setAttribute('aria-pressed', 'true'); z30.setAttribute('aria-pressed', 'false'); draw(); };
+z30.onclick = () => { T1 = 30; z30.setAttribute('aria-pressed', 'true'); z120.setAttribute('aria-pressed', 'false'); draw(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+new MutationObserver(draw).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+fetch('timeline.json').then(r => r.json()).then(d => { DATA = d; draw(); })
+  .catch(() => { svg.replaceWith(h('p', {class: 'note'}, 'Timeline data did not load.')); });
+</script>
+
+</body></html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nissl pilot, five ways</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lab notebook that got ambitious; precise, a little playful, no hype
+   IDEA: a stained slide under the scope: stain-blue ground, glass-white plates, violet metachromasia as the accent
+   PICTURE: the optical-flow flythrough through the basal ganglia loop, large in the first screen
+   COLOUR and TYPE: stain blue #173a7a dominant, glass white, violet #8a3fd1 accent; Sora titles, Inter text
+   LAYOUT: deep-blue opening band with the film; then white plates, one experiment each, chart beside its finding */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1020);--ink:light-dark(#121a2e,#e6ecfb);--mute:light-dark(#4b5675,#a3afcc);
+--stain:#173a7a;--stain2:light-dark(#2f6fd6,#5b93f0);--violet:light-dark(#8a3fd1,#b98af0);--coral:light-dark(#d9482b,#ff8467);
+--teal:light-dark(#127a63,#3fcfa8);--line:light-dark(#dde3f0,#25304d);--plate:light-dark(#f4f7fd,#121a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}h2{font-size:clamp(24px,3.2vw,34px);font-weight:600}h3{font-size:18px;font-weight:600}
+p{margin:0 0 .9em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:13.5px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--stain);color:#f2f6ff}
+.hero .mute{color:#b9c8ea}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:center}
+video{width:100%;display:block;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.35);background:#0a1a3a}
+nav.scroll{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--stain2);outline:none}
+.plate{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:start}
+.fig{position:relative;min-height:320px;background:var(--plate);border-radius:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.finding{font-family:Sora,sans-serif;font-size:19px;line-height:1.35;margin:0 0 .8em;max-width:60ch}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mute);font-size:13px}
+tr.null td{color:var(--mute);font-style:italic}
+.scroll{overflow-x:auto}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin:8px 0}.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.viewer{position:relative;height:min(62vh,560px);overflow:hidden;border-radius:10px;background:#fafbfd;cursor:grab;touch-action:none;border:1px solid var(--line)}
+.viewer img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.vctl{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+button{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--stain2)}button:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.sbar{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.85);color:#111;font-size:13px;padding:4px 8px;border-radius:6px}
+.sbar b{display:block;height:4px;background:#111;margin-top:3px}
+.zbox img{width:100%;display:block;border-radius:10px}
+input[type=range]{width:100%;height:44px;accent-color:var(--violet)}
+.game{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.game img{width:100%;aspect-ratio:400/450;object-fit:cover;border-radius:10px;display:block;background:var(--plate)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.choices button{text-align:left}.choices button.right{background:var(--teal);color:#fff;border-color:transparent}.choices button.wrong{background:var(--coral);color:#fff;border-color:transparent}
+.score{display:flex;gap:28px;margin:10px 0 14px}.score div{font-size:13.5px;color:var(--mute)}.score b{display:block;font-family:Sora,sans-serif;font-size:34px;color:var(--ink);line-height:1.1}
+.verdict{min-height:3.2em}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px;margin:3px 0}.bars span{height:12px;border-radius:3px;background:var(--violet)}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.track{background:var(--plate);border-radius:10px;padding:14px}.track audio{width:100%;margin-top:8px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+ul.caveats{padding-left:1.1em;max-width:75ch}ul.caveats li{margin:.35em 0}
+@media(max-width:860px){.hero-grid,.two,.game{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.choices{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){video{display:none}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap hero-grid">
+  <div>
+    <h1>The Nissl pilot, read five unusual ways</h1>
+    <p>Your 11-27 images of rats 12 and 30 cover striatum, globus pallidus externus, subthalamic nucleus, the EPN field and thalamus: one stop at each station of the basal ganglia loop. So the analyses here treat the slides as a circuit, a material, a topology problem, a map, a game and a piece of music.</p>
+    <p class="mute small">Exploratory. One section per region for most stations, so read the numbers as patterns rather than tests.</p>
+  </div>
+  <div><video src="video/flythrough.mp4" autoplay muted loop playsinline controls></video>
+  <p class="mute small" style="margin-top:8px">Optical-flow morph at 100x, CPu → GPe → STN → thalamus. Each frame bends real tissue toward the next station; nothing is generated. EPN has no 100x image, so the film skips it.</p></div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#material">Tissue as a material</a><a href="#topology">Topology of the holes</a><a href="#map">Slide map</a><a href="#focus">Focus</a><a href="#game">Guess the nucleus</a><a href="#sound">Hear the circuit</a><a href="#caveats">Caveats</a>
+</nav>
+
+<section class="band" id="material"><div class="wrap two">
+  <div>
+    <h2>Tissue as a material: a liquid with personal space</h2>
+    <p class="finding" id="matFinding"></p>
+    <p>Each nucleus becomes a particle. The space around it (its Voronoi cell) gets a shape index, perimeter ÷ √area. Physicists use that number to tell jammed, solid-like packings (below 3.81) from fluid ones. Two random patterns give the reference points: one fully random, and one random with no overlap allowed.</p>
+    <div class="scroll"><table id="matTable"></table></div>
+    <p class="mute small">10x fields, rat 30. Shape index = mean over Voronoi cells not touching the edge. ψ6 = hexagonal order (1 = perfect lattice). Clark-Evans R above 1 = more evenly spaced than random.</p>
+  </div>
+  <div>
+    <h3>Where neighbours sit: pair correlation g(r)</h3>
+    <p class="small mute">Above the dashed line at 1, nuclei are more likely than chance to sit at that distance from each other; below it, they avoid each other.</p>
+    <div class="fig" id="gfig"><svg></svg></div>
+    <div class="key" id="gkey"></div>
+    <p class="small">The regions part ways here. <b>CPu</b> has a tight contact shell near 7 µm: nuclei pair up and satellite each other. <b>STN</b> stays above 1 out past 20 µm, the signature of nuclei threaded into rows along fibers. The <b>EPN field</b> clusters at short range because of its dense cell band.</p>
+  </div>
+</div></section>
+
+<section class="band plate" id="topology"><div class="wrap two">
+  <div>
+    <h2>Topology of the holes: how far from tearing through</h2>
+    <p class="finding" id="topFinding"></p>
+    <p>The test is to lower the darkness threshold step by step, so more pixels count as hole, until one connected hole runs edge to edge across the field. That crossover is percolation. Every region crosses at about the same hole fraction, so the distance from today's holes to that line works as a sectioning-damage margin.</p>
+    <div class="scroll"><table id="topTable"></table></div>
+    <p class="mute small">Holes = pixels near glass brightness (red-channel optical density under 0.10 after light smoothing). τ = slope of the hole-size distribution: lower means more of the area sits in a few giant holes. Rings = loops of nuclei that persist in an alpha-complex filtration for more than 5 µm; radius = the size of the space each ring encloses.</p>
+  </div>
+  <div>
+    <h3>Percolation sweep</h3>
+    <p class="small mute">x: fraction of the field counted as hole. y: share of the field taken by the single largest hole. The dot marks where that hole first spans the field; the band marks where your sections actually sit.</p>
+    <div class="fig" id="pfig"><svg></svg></div>
+    <div class="key" id="pkey"></div>
+  </div>
+</div></section>
+
+<section class="band" id="map"><div class="wrap">
+  <h2>Slide map: rat 12, ventral strip, stitched from 8 tiles</h2>
+  <p>Tiles r5c005, r5c007 and r6c001 to r6c006, aligned by matching image features and blended at the seams. The strip is left/right mirror-symmetric around a cluster of vessels at the midline, with a dense band along the ventral surface on each side. Drag to pan, scroll or pinch to zoom.</p>
+  <div class="viewer" id="viewer"><img id="mos" src="img/mosaic.jpg" alt="Stitched mosaic of rat 12 ventral forebrain tiles">
+    <div class="vctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button></div>
+    <div class="sbar" id="sbar"><span id="sbt">500 µm</span><b id="sbb"></b></div></div>
+  <p class="mute small" style="margin-top:8px">The tile files carry no calibration; the scale bar assumes 4x (0.9525 µm/px), which makes the strip about 7.6 mm wide. Tile numbering runs right to left, and r5c007 sits above r6c001, so the grid naming is not plain row/column. The black arcs at the right edge are on the slide, not artifacts of the stitching.</p>
+</div></section>
+
+<section class="band plate" id="focus"><div class="wrap two">
+  <div>
+    <h2>Focus through the big striatal neuron</h2>
+    <p>rat30_cpu_100x s001 to s003 turned out to be one field captured at three focal depths. I tried merging them into a single all-sharp image; the planes sit too close together to gain anything, so here they are as a focus knob instead.</p>
+    <label for="z" class="small mute">Focal plane <span id="zl">1</span> of 3</label>
+    <input id="z" type="range" min="1" max="3" step="1" value="1">
+    <p class="small">For a real extended-depth image next session, take 8 to 10 planes at 0.5 to 1 µm steps around a soma like this one. The same stack would give rough 3D soma shape.</p>
+  </div>
+  <div class="zbox"><img id="zimg" src="img/zplane1.jpg" alt="100x focal plane through a large striatal neuron"></div>
+</div></section>
+
+<section class="band" id="game"><div class="wrap">
+  <h2>Guess the nucleus</h2>
+  <p>A crop from a 100x field: CPu, GPe, STN or thalamus? A model built on 24 hand-designed image features takes the same test on crops it never trained on. 12 rounds.</p>
+  <div class="game">
+    <div><img id="gimg" alt="100x crop to classify"></div>
+    <div>
+      <div class="score"><div><b id="sYou">0</b>You</div><div><b id="sModel">0</b>Model</div><div><b id="sRound">1/12</b>Round</div></div>
+      <div class="choices" id="choices"></div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <button id="next" hidden>Next crop</button>
+      <details><summary>How the model plays</summary>
+        <p class="small" id="modelText"></p>
+        <div class="bars" id="impBars"></div>
+        <div class="scroll"><table id="cmTable"></table></div>
+      </details>
+    </div>
+  </div>
+</div></section>
+
+<section class="band plate" id="sound"><div class="wrap">
+  <h2>Hear the circuit</h2>
+  <p>A playhead sweeps left to right across each 10x field. Small nuclei (mostly glia) crackle softly. Larger nuclei (mostly neurons) play notes, higher toward the top of the image and longer and louder when bigger. A low drone follows stain density and drops out over holes, where soft noise takes over. So the fenestrated striatum hisses, and STN, with the most large nuclei, is the busiest melody. Each region plays in its own scale, in indirect-pathway order.</p>
+  <div class="tracks" id="tracks"></div>
+</div></section>
+
+<section class="band" id="caveats"><div class="wrap">
+  <h2>What to trust, and what not to</h2>
+  <ul class="caveats">
+    <li>Most regions are one 10x field from one rat. The numbers describe these sections; they are not region norms.</li>
+    <li>Nuclei come from an automatic blob detector, which I spot-checked by eye on GPe and STN. It finds compact nuclei well, undercounts nuclei that touch, and sorts sizes into coarse steps.</li>
+    <li>The holes are tissue loss or dropped-out fiber bundles, not anatomy, so the topology section measures section quality as much as structure. That is also why it is useful as a QC metric.</li>
+    <li>The model's strongest cue is a purple tint. GPe, STN and thalamus crops all come from rat 30, so some of that may be the slide rather than the region.</li>
+    <li>The "EPN" 10x field looks like a midline structure. Check the label against the atlas before relying on it.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const C={'CPu':'var(--stain2)','CPu (2)':'var(--stain2)','GPe':'var(--violet)','STN':'var(--coral)','EPN field':'var(--teal)'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=(x,d=2)=>x==null?'–':Number(x).toFixed(d);
+
+function lineChart(el,series,opt){
+  const svg=el.querySelector('svg');
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight,m={l:46,r:14,t:14,b:40},nar=W<520;
+    const x=v=>m.l+(v-opt.x0)/(opt.x1-opt.x0)*(W-m.l-m.r),y=v=>H-m.b-(v-opt.y0)/(opt.y1-opt.y0)*(H-m.t-m.b);
+    let s='';
+    if(opt.band)s+=`<rect x="${x(opt.band[0])}" y="${m.t}" width="${x(opt.band[1])-x(opt.band[0])}" height="${H-m.t-m.b}" fill="var(--violet)" opacity=".12"/>`;
+    opt.yt.forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`);
+    (nar?opt.xt.filter((_,i)=>i%2==0):opt.xt).forEach(v=>s+=`<text x="${x(v)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${v}</text>`);
+    s+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${opt.xl}</text>`;
+    if(opt.ref!=null)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(opt.ref)}" y2="${y(opt.ref)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".6"/>`;
+    series.forEach(se=>{s+=`<polyline fill="none" stroke="${C[se.name]}" stroke-width="2.2" ${se.dash?'stroke-dasharray="6 4"':''} points="${se.pts.map(p=>x(p[0]).toFixed(1)+','+y(Math.min(p[1],opt.y1)).toFixed(1)).join(' ')}"/>`;
+      (se.marks||[]).forEach(p=>s+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="5" fill="${C[se.name]}" stroke="var(--bg)" stroke-width="2"/>`)});
+    svg.innerHTML=s};
+  const ro=new ResizeObserver(draw);ro.observe(el);
+}
+function key(el,names){el.innerHTML=names.map(n=>`<span><i style="background:${C[n]}"></i>${esc(n)}</span>`).join('')}
+
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('game.json').then(r=>r.json())]).then(([D,G])=>{
+  // material
+  const P=D.packing,regs=['CPu','GPe','STN','EPN field'],nulls=['Random (Poisson)','Random, no overlap'];
+  document.getElementById('matFinding').textContent=`Every region sits far above the jamming line (3.81), with mean shape index ${f(Math.min(...regs.map(r=>P[r].q_mean)))} to ${f(Math.max(...regs.map(r=>P[r].q_mean)))}, between fully random (${f(P[nulls[0]].q_mean)}) and random-without-overlap (${f(P[nulls[1]].q_mean)}). Packing alone barely separates the nuclei; neighbour distances do.`;
+  document.getElementById('matTable').innerHTML='<tr><th>Region</th><th>Shape index</th><th>ψ6</th><th>Clark-Evans R</th><th>Nearest nbr</th><th>Nuclei/mm²</th></tr>'+
+    regs.map(r=>`<tr><td>${esc(r)}</td><td>${f(P[r].q_mean)}</td><td>${f(P[r].psi6)}</td><td>${f(P[r].clark_evans)}</td><td>${f(P[r].nn_um,1)} µm</td><td>${Math.round(P[r].density_per_mm2).toLocaleString()}</td></tr>`).join('')+
+    nulls.map(r=>`<tr class="null"><td>${esc(r)}</td><td>${f(P[r].q_mean)}</td><td>${f(P[r].psi6)}</td><td>${f(P[r].clark_evans)}</td><td>–</td><td>–</td></tr>`).join('');
+  const g=D.gofr;
+  lineChart(document.getElementById('gfig'),regs.map(r=>({name:r,pts:g.r_um.map((v,i)=>[v,g[r][i]]).filter(p=>p[0]<=40)})),
+    {x0:0,x1:40,y0:0,y1:1.6,yt:[0,0.5,1,1.5],xt:[0,5,10,15,20,25,30,35,40],xl:'distance between nuclei (µm)',ref:1});
+  key(document.getElementById('gkey'),regs);
+  // topology
+  const T=D.topology,tregs=['CPu','CPu (2)','GPe','STN','EPN field'];
+  const pc=tregs.map(r=>T[r].perc_phi),hf=tregs.map(r=>T[r].hole);
+  document.getElementById('topFinding').textContent=`Holes take up ${Math.round(Math.min(...hf)*100)} to ${Math.round(Math.max(...hf)*100)}% of each field, but none span it. Every region tips into an edge-to-edge hole network at ${Math.round(Math.min(...pc)*100)} to ${Math.round(Math.max(...pc)*100)}% hole fraction, about 2.5 times today's level. Striatal holes are bigger and more heavy-tailed (τ ≈ 1.2 vs 1.6 in GPe and STN).`;
+  document.getElementById('topTable').innerHTML='<tr><th>Field</th><th>Holes</th><th>Spans at</th><th>Median hole</th><th>τ</th><th>Cell rings/mm²</th><th>Ring radius</th></tr>'+
+    tregs.map(r=>{const t=T[r];return `<tr><td>${esc(r)}</td><td>${Math.round(t.hole*100)}%</td><td>${Math.round(t.perc_phi*100)}%</td><td>${Math.round(t.medA)} µm²</td><td>${f(t.tau)}</td><td>${Math.round(t.rings)}</td><td>${f(t.ringR,1)} µm</td></tr>`}).join('');
+  lineChart(document.getElementById('pfig'),tregs.map(r=>{const sw=T[r].sweep;const i=sw.findIndex(s=>s[2]);return {name:r,dash:r==='CPu (2)',pts:sw.map(s=>[s[0],s[1]]),marks:i>=0?[[sw[i][0],sw[i][1]]]:[]}}),
+    {x0:0.1,x1:0.8,y0:0,y1:0.8,yt:[0,0.2,0.4,0.6,0.8],xt:[0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8],xl:'fraction of field counted as hole',band:[Math.min(...hf),Math.max(...hf)]});
+  key(document.getElementById('pkey'),tregs);
+  // game
+  const L=G.labels,cls=G.classes,items=G.items;
+  document.getElementById('modelText').textContent=`Logistic regression on texture, color, nucleus count and size, and fiber-alignment features. Tested on crop columns it never saw: ${Math.round(G.acc.logreg*100)}% correct across all ${items.length} crops, against ${Math.round(G.chance*100)}% for always guessing the most common region (CPu). Its biggest confusion is calling CPu crops STN. Strongest cues:`;
+  const imp=G.importance,mx=imp[0][1];
+  document.getElementById('impBars').innerHTML=imp.map(([n,v])=>`<div><em>${esc(n.replace(/_/g,' '))}</em><span style="width:${(v/mx*100).toFixed(0)}%"></span></div>`).join('');
+  const cm=G.cm.logreg;
+  document.getElementById('cmTable').innerHTML='<tr><th>Truth ↓ / model →</th>'+cls.map(c=>`<th>${esc(c.toUpperCase())}</th>`).join('')+'</tr>'+cm.map((row,i)=>`<tr><td>${esc(L[cls[i]])}</td>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+  let deck=[],k=0,you=0,mod=0,done=false;
+  const pick=()=>{const by={};items.forEach(it=>(by[it.region]=by[it.region]||[]).push(it));deck=[];
+    const sh=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+    cls.forEach(c=>deck.push(...sh(by[c]).slice(0,3)));deck=sh(deck);k=0;you=0;mod=0;show()};
+  const ch=document.getElementById('choices'),vd=document.getElementById('verdict'),nx=document.getElementById('next');
+  function show(){const it=deck[k];done=false;document.getElementById('gimg').src='game/'+it.id+'.jpg';
+    document.getElementById('sRound').textContent=`${k+1}/${deck.length}`;document.getElementById('sYou').textContent=you;document.getElementById('sModel').textContent=mod;
+    vd.textContent='';nx.hidden=true;
+    ch.innerHTML=cls.map(c=>`<button data-c="${c}">${esc(L[c])}</button>`).join('')}
+  ch.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||done)return;done=true;const it=deck[k],c=b.dataset.c;
+    const ok=c===it.region,mok=it.model_guess===it.region;if(ok)you++;if(mok)mod++;
+    ch.querySelectorAll('button').forEach(x=>{if(x.dataset.c===it.region)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+    const conf=Math.round(Math.max(...it.model_prob)*100);
+    vd.textContent=`${ok?'Right.':'Not this time.'} It's ${L[it.region]} (rat ${it.rat.replace('rat','')}). The model said ${L[it.model_guess]} at ${conf}% confidence${mok?', also right':', and missed'}.`;
+    document.getElementById('sYou').textContent=you;document.getElementById('sModel').textContent=mod;
+    nx.hidden=false;nx.textContent=k===deck.length-1?'Play again':'Next crop';nx.focus()});
+  nx.addEventListener('click',()=>{if(k===deck.length-1){pick();return}k++;show()});
+  pick();
+}).catch(()=>{document.getElementById('matFinding').textContent='The data files did not load; reload the page.'});
+
+// sound
+const T=[['CPu','sound_cpu','Pentatonic. Hisses where the holes are.'],['GPe','sound_gpe','Minor pentatonic over a low G drone.'],['STN','sound_stn','The tense scale, and the most large nuclei.'],['EPN field','sound_epn','Sparse, with a long gap at the midline.'],['Whole loop','circuit','All four in pathway order, 38 seconds.']];
+document.getElementById('tracks').innerHTML=T.map(([n,fn,d])=>`<div class="track"><h3>${n}</h3><div class="small mute">${d}</div><audio controls preload="none" src="audio/${fn}.mp3"></audio></div>`).join('');
+
+// focus
+const z=document.getElementById('z'),zi=document.getElementById('zimg');[2,3].forEach(i=>{const im=new Image();im.src=`img/zplane${i}.jpg`});
+z.addEventListener('input',()=>{zi.src=`img/zplane${z.value}.jpg`;document.getElementById('zl').textContent=z.value});
+
+// mosaic viewer
+const V=document.getElementById('viewer'),M=document.getElementById('mos'),UM=0.9525;let s=1,tx=0,ty=0,minS=0.1;
+const apply=()=>{M.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+  const cands=[100,200,500,1000,2000],um=cands.find(c=>c*s/UM>=70)||2000;document.getElementById('sbt').textContent=um>=1000?um/1000+' mm':um+' µm';document.getElementById('sbb').style.width=(um*s/UM)+'px'};
+const fit=()=>{const w=M.naturalWidth||8012,h=M.naturalHeight||1896;s=minS=Math.min(V.clientWidth/w,V.clientHeight/h);tx=(V.clientWidth-w*s)/2;ty=(V.clientHeight-h*s)/2;apply()};
+const zoomAt=(f,cx,cy)=>{const ns=Math.min(Math.max(s*f,minS*0.8),3);tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()};
+M.complete?fit():M.addEventListener('load',fit);new ResizeObserver(()=>{if(s<=minS*1.01)fit()}).observe(V);
+V.addEventListener('wheel',e=>{e.preventDefault();const r=V.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const pts=new Map();let last=null,lastD=0;
+V.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;V.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);V.style.cursor='grabbing'});
+V.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  if(pts.size===1){tx+=e.clientX-p[0];ty+=e.clientY-p[1];apply()}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);const r=V.getBoundingClientRect();if(lastD)zoomAt(d/lastD,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);lastD=d}});
+const up=e=>{pts.delete(e.pointerId);lastD=0;if(!pts.size)V.style.cursor='grab'};V.addEventListener('pointerup',up);V.addEventListener('pointercancel',up);
+const ctr=f=>zoomAt(f,V.clientWidth/2,V.clientHeight/2);
+document.getElementById('zin').onclick=()=>ctr(1.5);document.getElementById('zout').onclick=()=>ctr(1/1.5);document.getElementById('zfit').onclick=fit;
+}
+</script>
+</body>
+</html>

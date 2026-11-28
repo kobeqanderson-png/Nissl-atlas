@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SP1 rat portraits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: field notebook from a lab that just noticed something; exploratory, plain about limits
+   IDEA: a pool seen from the ceiling camera next to the slide under the scope: each rat is a swim and a section
+   PICTURE: the early-scanning strip chart that sorts leavers from stayers, beside a live replay of a swim
+   COLOUR and TYPE: pool-water teal-blue ground #0d3550, stain blue, violet for leavers, sand for stayers; Sora + Inter
+   LAYOUT: dark pool band with finding and replay; white bands for cohort grid, the four histology rats, tissue table */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0f1c);--ink:light-dark(#121a2e,#e6ecfb);--mute:light-dark(#4b5675,#a3afcc);
+--pool:#0d3550;--line:light-dark(#dde3f0,#25304d);--plate:light-dark(#f4f7fd,#121a30);
+--leave:light-dark(#8a3fd1,#b98af0);--stay:light-dark(#b7791f,#e7b45a);--blue:light-dark(#2f6fd6,#5b93f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:700}h2{font-size:clamp(23px,3vw,32px);font-weight:600}h3{font-size:18px;font-weight:600}
+p{margin:0 0 .9em;max-width:68ch}.mute{color:var(--mute)}.small{font-size:13.5px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--pool);color:#eef6ff}.hero .mute{color:#a9c4dc}
+.hgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);align-items:start}
+.fig{position:relative;background:rgba(255,255,255,.06);border-radius:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#strip{min-height:300px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;margin:10px 0}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+canvas{width:100%;display:block;border-radius:12px;background:#0a2a40;aspect-ratio:1/1}
+.rp{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+button{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.hero button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+button[aria-pressed=true]{background:var(--leave);color:#fff;border-color:transparent}
+button:focus-visible{outline:3px solid var(--stay);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cell{background:var(--plate);border-radius:10px;padding:6px;cursor:pointer;border:2px solid transparent;text-align:left;min-height:auto;font-size:13px;color:var(--ink)}
+.cell svg{width:100%;aspect-ratio:1/1;display:block}
+.cell.histo{border-color:var(--blue)}.cell b{font-family:Sora,sans-serif}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.card{background:var(--plate);border-radius:12px;padding:16px}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:999px;color:#fff}.tag.leave{background:var(--leave)}.tag.stay{background:var(--stay)}
+.cardbody{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;margin-top:8px}
+.cardbody svg{width:100%;aspect-ratio:1/1}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;font-size:13.5px}.stats div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.thumbs figure{margin:0}.thumbs img{width:100%;border-radius:6px;display:block}.thumbs figcaption{font-size:12.5px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{font-weight:600;color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+ul{padding-left:1.1em;max-width:75ch}li{margin:.35em 0}
+@media(max-width:900px){.hgrid,.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.cardbody{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap hgrid">
+  <div>
+    <h1>The rats that will leave the goal scan first</h1>
+    <p>Day 6 SP1 checking test, all 29 rats with DenseHead DeepLabCut tracks in your Drive (rats 1, 11 and 19 have none). In the first tenth of the session (about 13 s), the rats that will later leave the goal already swing their heads faster while circling it. Part of this is how they react to being placed in the water: dropping the first 5 s weakens it (AUC 0.75, p = 0.03).</p>
+    <div class="fig" id="strip"><svg role="img" aria-label="Early head-scanning rate per rat, leavers versus stayers"></svg></div>
+    <div class="legend"><span><i style="background:var(--leave)"></i>Leaves later (1 to 6 excursions)</span><span><i style="background:var(--stay)"></i>Never leaves</span><span><i style="border:2px solid #fff"></i>Has histology</span></div>
+    <p class="mute small" id="stripNote"></p>
+  </div>
+  <div>
+    <h3>Replay a swim</h3>
+    <canvas id="cv" width="560" height="560" aria-label="Animated swim path replay"></canvas>
+    <div class="rp" id="rpBtns"></div>
+    <p class="mute small">Top-down camera view, scaled to the pool. The ring at the goal is the rat swimming tight circles around the platform. Long straight jumps (tracking glitches) are filtered out.</p>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>All 29 swims</h2>
+  <p>Stayers swim tight circles around the goal for the whole test. Explorers swim off and come back, which is the checking itself. Rats with Nissl histology are outlined in blue. Tap any swim to replay it above.</p>
+  <div class="grid" id="grid"></div>
+  <p class="mute small" style="margin-top:10px" id="turnNote"></p>
+</div></section>
+
+<section class="band" style="background:var(--plate)"><div class="wrap">
+  <h2>The five histology rats with striatum</h2>
+  <p>Three stayers (7 male, 12 and 29 female) and two checkers (18 male, 30 female). Rat 8, a male stayer, has only habenula sections. Rat 29's CPu images are all high magnification, so it has no 10x measures.</p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Tissue next to behaviour</h2>
+  <p>Same measures as the first page, rebuilt to work across staining batches: rats 7 and 18 kept their fiber bundles as magenta, while rat 30's bundles dropped out and read as empty glass. Bundle measures use whichever signal the slide has; nuclei are counted in the tissue between bundles.</p>
+  <div class="scroll"><table id="ttab"></table></div>
+  <p class="small"><b>No tissue pattern survives the full set.</b> The earlier lead, round striatal bundles in stayer rat 7, fails with rat 12: also a stayer, but with the most elongated bundles (2.2).</p>
+  <h3 style="margin-top:22px">The real tissue finding: slide batch outweighs rat</h3>
+  <p>Rat 18 was imaged on two slide sets. Same animal, same regions, and the numbers roughly double between them. Until sections are stained and imaged in one batch at matched levels, differences between rats can't be separated from differences between slides.</p>
+  <div class="scroll"><table id="stab"></table></div>
+</div></section>
+
+<section class="band" style="background:var(--plate)"><div class="wrap">
+  <h2>What's in your Drive</h2>
+  <p>A full crawl found 1,008 TIFFs (662 distinct images; the rest are copies across folders). For the SP1 cohort they cover six rats, each imaged deeply. Rat 3 and PN19 images belong to the PN cohort, and about 105 older stitch tiles carry no rat label.</p>
+  <div class="scroll"><table id="itab"></table></div>
+  <p class="mute small">The folder named "rat7mosaic" holds files named rat18_4x_r…; one of the two labels is wrong.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What I'd look at next</h2>
+  <ul>
+    <li>Watch the first 18 s of video for rats 7, 12, 18 and 30 and check by eye whether the scanning difference is real head-turning, not tracking jitter.</li>
+    <li>Check whether rats 1–16 and 17–32 were tested on different days or by different people; that split may explain more of the leaving behaviour than anything else.</li>
+    <li>Stain one section per rat from all six brains in a single batch at matched levels, then image all of them at 10x in one session. That is the cheapest way to make the tissue side comparable.</li>
+    <li>If the camera is mirrored, the circling-direction result flips its labels but not its split; worth checking which way is clockwise in the real pool.</li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Limits</h2>
+  <ul class="small">
+    <li>Videos are 30 frames/s and clips are 131–134 s long (an earlier version assumed 180 s). The first 5 s include the experimenter's release, which inflates the early-scanning effect. The goal was located from the data (where every rat circles) and matches the platform visible in the video. "Leaving" means moving more than about 3.5 platform-ring radii away for at least 1% of the session.</li>
+    <li>Rats 1, 11 and 19 have no Day 6 tracking file in Drive. The .h5 files don't store the frame rate and clip lengths differ (3,750 to 4,620 frames), so time is in fractions of the session. </li>
+    <li>Head scanning = mean frame-to-frame change in the neck→nose direction while within the platform zone. It's VTE-like, not VTE.</li>
+    <li>Sex uses the SP1 coding from your audit notes (males 1–8 and 17–24); verify against the roster.</li>
+    <li>p-values are for orientation only. These are 27 to 29 rats and one test day, with no correction for the several measures I tried.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HISTO=['07','12','18','29','30'];
+fetch('data.json').then(r=>r.json()).then(D=>{
+  const B=D.behavior,T=D.tracks,ids=Object.keys(B).sort();
+  const leaves=id=>B[id].excursions>0;
+  // strip chart
+  const el=document.getElementById('strip'),svg=el.querySelector('svg');
+  const pts=ids.filter(id=>B[id].scan_early!=null&&!(B[id].first_leave!=null&&B[id].first_leave<=0.10));
+  document.getElementById('stripNote').textContent=`Each dot is one rat (n = ${pts.length}; Rats that left within the first 10% are excluded). Across the cohort, early scanning predicts later leaving with AUC 0.85 (Mann-Whitney p = 0.002). Caution: among rats 2-16 alone only 2 leave and the effect does not show (AUC 0.5); rats 17-32 leave far more often (10 of 15 vs 3 of 14), so test batch may carry part of this.`;
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight,m={l:20,r:20,t:30,b:44};
+    const xs=pts.map(id=>B[id].scan_early),x0=Math.min(...xs)*0.9,x1=Math.max(...xs)*1.05;
+    const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r);const rows={stay:H*0.36,leave:H*0.64};
+    let s=`<text x="${m.l}" y="${rows.stay-26}" font-size="13" fill="#a9c4dc">Never leaves</text><text x="${m.l}" y="${rows.leave+36}" font-size="13" fill="#a9c4dc">Leaves later</text>`;
+    s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b+8}" y2="${H-m.b+8}" stroke="rgba(255,255,255,.25)"/><text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="12" fill="#a9c4dc">head scanning, first 10% of session (radians per frame) →</text>`;
+    const placed=[];
+    pts.forEach(id=>{const o=B[id],g=leaves(id)?'leave':'stay';let x=X(o.scan_early),y=rows[g];
+      while(placed.some(p=>Math.abs(p[0]-x)<16&&Math.abs(p[1]-y)<16))y+=(g==='stay'?-15:15);placed.push([x,y]);
+      const h=HISTO.includes(id);
+      s+=`<circle cx="${x}" cy="${y}" r="${h?9:7}" fill="var(--${g})" stroke="${h?'#fff':'none'}" stroke-width="2.5"><title>Rat ${+id} (${o.sex}): ${o.scan_early.toFixed(3)}, ${o.excursions} excursions</title></circle>`;
+      if(h)s+=`<text x="${x}" y="${g==='stay'?y-14:y+24}" text-anchor="middle" font-size="12" fill="#fff">${+id}</text>`});
+    svg.innerHTML=s};
+  const ro=new ResizeObserver(draw);ro.observe(el);
+
+  // path svg
+  const pathSvg=(id,stroke)=>{const t=T[id];const p=t.xy.map(([x,y])=>`${(x*90+50).toFixed(1)},${(y*90+50).toFixed(1)}`).join(' ');
+    return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" opacity=".18"/><polyline points="${p}" fill="none" stroke="${stroke}" stroke-width=".7" opacity=".9"/><circle cx="${t.c[0]*90+50}" cy="${t.c[1]*90+50}" r="2" fill="none" stroke="currentColor" opacity=".5"/></svg>`};
+  // grid
+  document.getElementById('grid').innerHTML=ids.map(id=>{const o=B[id],c=leaves(id)?'var(--leave)':'var(--stay)';
+    return `<button class="cell ${HISTO.includes(id)?'histo':''}" data-id="${id}">${pathSvg(id,c)}<b>Rat ${+id}</b> ${o.sex} · ${o.excursions} out</button>`}).join('');
+  const st=ids.filter(id=>!leaves(id)),ex=ids.filter(leaves),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  document.getElementById('turnNote').textContent=`Circling direction splits the groups too: stayers lean one way (turn bias ${mean(st.map(i=>B[i].turn_bias)).toFixed(2)}), explorers the other (${mean(ex.map(i=>B[i].turn_bias)).toFixed(2)}); Mann-Whitney p ≈ 0.001 across 29 rats. A bias of +1 or −1 would mean every turn in one direction.`;
+
+  // replay
+  const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let cur='18',k=0,raf=null;
+  const btns=document.getElementById('rpBtns');
+  btns.innerHTML=HISTO.map(id=>`<button data-r="${id}" aria-pressed="${id===cur}">Rat ${+id}</button>`).join('');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(){const t=T[cur],W=cv.width,S=W*0.9,o=W/2;ctx.clearRect(0,0,W,W);
+    ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(o,o,S*0.46,0,7);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(t.c[0]*S+o,t.c[1]*S+o,14,0,7);ctx.stroke();
+    const n=reduce?t.xy.length:Math.min(k,t.xy.length);const col=leaves(cur)?'#b98af0':'#e7b45a';
+    ctx.lineWidth=2;for(let i=Math.max(1,n-260);i<n;i++){const a=t.xy[i-1],b=t.xy[i];ctx.strokeStyle=col;ctx.globalAlpha=Math.max(.08,(i-(n-260))/260);
+      ctx.beginPath();ctx.moveTo(a[0]*S+o,a[1]*S+o);ctx.lineTo(b[0]*S+o,b[1]*S+o);ctx.stroke()}
+    ctx.globalAlpha=1;if(n>0){const p=t.xy[n-1];ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p[0]*S+o,p[1]*S+o,6,0,7);ctx.fill()}
+    ctx.fillStyle='#cfe3f5';ctx.font='600 22px Sora, sans-serif';ctx.fillText(`Rat ${+cur} · ${B[cur].sex} · ${B[cur].excursions} excursions`,20,34);
+    ctx.font='15px Inter, sans-serif';ctx.fillText(`${Math.round(Math.min(1,n/t.xy.length)*100)}% of session`,20,58);
+    if(!reduce){k+=3;if(k>t.xy.length+40)k=0;raf=requestAnimationFrame(frame)}}
+  const play=id=>{cur=id;k=0;btns.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===id));if(raf)cancelAnimationFrame(raf);frame()};
+  btns.addEventListener('click',e=>{const b=e.target.closest('button');if(b)play(b.dataset.r)});
+  document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;play(b.dataset.id);cv.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})});
+  play(cur);
+
+  // cards
+  const TI=D.tissue,tFor=(r,reg)=>TI.find(t=>t.rat===r&&t.region===reg);
+  const thumbs={'07':[['rat07_dls_10x_1','DLS 10x'],['rat07_gpe_10x_1','GP 10x'],['rat07_stn_10x_1','STN 10x']],
+    '12':[['rat12_cpu_10x_1','CPu 10x'],['rat12_cpu_100x_s001','CPu 100x'],['rat12_cpu_100x_s002','CPu 100x']],
+    '29':[['rat29_cpu040','CPu, high mag']],
+    '18':[['rat18_dls_10x_1','DLS 10x, set A'],['rat18_dls_10x_3','DLS 10x, set B'],['rat18_gpe_10x_1','GPe 10x']],
+    '30':[['rat30_cpu_10x_1','CPu 10x'],['rat30_gpe_10x_1','GPe 10x'],['rat30_stn_10x_1','STN 10x']]};
+  const order=['07','12','29','18','30'];
+  document.getElementById('cards').innerHTML=order.map(id=>{const o=B[id],lv=leaves(id),s=tFor(+id,'Striatum');
+    const stat=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
+    return `<article class="card"><header><h3>Rat ${+id} · ${o.sex==='M'?'male':'female'}</h3><span class="tag ${lv?'leave':'stay'}">${lv?'checker':'stayer'}</span></header>
+      <div class="cardbody">${pathSvg(id,lv?'var(--leave)':'var(--stay)')}
+      <div class="stats">${stat('On platform',Math.round(o.on_platform*100)+'%')}${stat('Excursions',o.excursions)}${stat('Early scanning',o.scan_early.toFixed(3))}${stat('Turn bias',(o.turn_bias>0?'+':'')+o.turn_bias.toFixed(2))}
+      ${s?stat('Striatal bundle shape',s.bundle_elong.toFixed(2))+stat('Nuclei / mm²',Math.round(s.density).toLocaleString())+stat('Contact shell',s.contact.toFixed(2))+stat('Stain',esc(s.stain.split(' (')[0])):stat('Tissue','high-mag CPu only')}</div></div>
+      <div class="thumbs">${thumbs[id].map(([f,c])=>`<figure><img src="img/${f}.jpg" alt="${esc(c)} Nissl, rat ${+id}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div></article>`}).join('');
+
+  // tissue table
+  const rows=TI.slice().sort((a,b)=>a.region.localeCompare(b.region)||a.rat-b.rat);
+  document.getElementById('ttab').innerHTML='<tr><th>Region</th><th>Rat</th><th>Behaviour</th><th>Fields</th><th>Bundle shape</th><th>Bundle size</th><th>Bundle area</th><th>Nuclei/mm²</th><th>Contact shell</th></tr>'+
+    rows.map(t=>{const id=String(t.rat).padStart(2,'0');return `<tr><td>${esc(t.region)}</td><td>${t.rat} (${B[id].sex})</td><td>${leaves(id)?'checker, '+B[id].excursions:'stayer'}</td><td>${t.n}</td><td>${t.bundle_elong.toFixed(2)}</td><td>${Math.round(t.bundle_area)} µm²</td><td>${Math.round(t.bundle_frac*100)}%</td><td>${Math.round(t.density).toLocaleString()}</td><td>${t.contact.toFixed(2)}</td></tr>`}).join('');
+  document.getElementById('stab').innerHTML='<tr><th>Rat 18 slide set</th><th>Region</th><th>Fields</th><th>Bundle area</th><th>Nuclei/mm²</th><th>Bundle shape</th></tr>'+D.slides18.map(x=>`<tr><td>${esc(x.slide.replace('rat18 ',''))}</td><td>${esc(x.region)}</td><td>${x.n}</td><td>${Math.round(x.bundle_frac*100)}%</td><td>${Math.round(x.density).toLocaleString()}</td><td>${x.bundle_elong.toFixed(2)}</td></tr>`).join('');
+  document.getElementById('itab').innerHTML='<tr><th>Rat</th><th>Sex</th><th>Images</th><th>What</th><th>Day 6</th></tr>'+D.inventory.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td style="white-space:normal;text-align:left">${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join('');
+}).catch(()=>{document.getElementById('stripNote').textContent='The data file did not load; reload the page.'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIN candidate scoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, quiet, a lab tool you use with one hand on the keyboard
+   IDEA: a microscope scoring sheet - one cell under the lens, a tally beside it
+   PICTURE: the crop itself, large, with the candidate ringed
+   COLOUR and TYPE: white ground, ink, thionin blue accent; yes/no in muted green/red with words; Inter
+   LAYOUT: crop left, verdict + tally right; strip of all 34 below; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--panel:light-dark(#f4f6f9,#1b1e23);--ink:light-dark(#15181c,#eceef1);--muted:light-dark(#5d6570,#a3abb6);--line:light-dark(#dde2e8,#2c3138);--blue:light-dark(#1d5fbf,#6aa5f2);--yes:light-dark(#137a3e,#4cc581);--no:light-dark(#b3261e,#f0786f);--uns:light-dark(#8a6100,#e0b04a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.sub{color:var(--muted);margin:0 0 22px;max-width:70ch}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lens{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.lens img{display:block;width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover}
+.tag{position:absolute;left:24px;top:24px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;padding:4px 10px;border-radius:999px}
+.verdict{display:flex;flex-direction:column;gap:14px}
+.count{font-size:15px;color:var(--muted)}
+.count b{color:var(--ink);font-size:20px}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:56px;padding:8px 10px;font-weight:600}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.b-yes.on,.b-yes:hover{border-color:var(--yes);color:var(--yes)}
+.b-no.on,.b-no:hover{border-color:var(--no);color:var(--no)}
+.b-uns.on,.b-uns:hover{border-color:var(--uns);color:var(--uns)}
+.on{background:var(--panel);border-width:2.5px}
+.key{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.nav{display:flex;gap:10px}.nav button{flex:1;min-height:44px;font-weight:500}
+.guide{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:14.5px;color:var(--muted)}
+.guide b{color:var(--ink)}
+.guide ul{margin:6px 0 0;padding-left:18px}
+.tally{border-top:1px solid var(--line);padding-top:14px}
+.big{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1;color:var(--blue)}
+.tally table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+.tally td,.tally th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tally th{color:var(--muted);font-weight:500}.tally td:first-child,.tally th:first-child{text-align:left}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:26px}
+.strip button{padding:0;min-height:0;aspect-ratio:1;overflow:hidden;border-width:3px;position:relative}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip .cur{outline:3px solid var(--blue);outline-offset:2px}
+.strip .s-yes{border-color:var(--yes)}.strip .s-no{border-color:var(--no)}.strip .s-uns{border-color:var(--uns)}
+.strip span{position:absolute;right:3px;bottom:2px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.row button{min-height:44px;font-weight:500}
+.msg{font-size:14px;color:var(--muted)}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;margin-top:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px;display:none}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Is this a cholinergic interneuron?</h1>
+  <p class="sub">34 large-cell candidates the detector flagged in Nissl striatum (PN rat 3 and SP1 rat 29, 40x). Judge the ringed cell only. Keys: <b>Y</b> yes, <b>N</b> no, <b>U</b> unsure, arrows to move.</p>
+  <div class="main">
+    <div class="lens"><img id="img" alt="Cropped Nissl field with the candidate cell ringed"><div class="tag" id="tag"></div></div>
+    <div class="verdict">
+      <div class="count" id="pos"></div>
+      <div class="btns">
+        <button class="b-yes" id="by">Yes, single large soma<span class="key">Y</span></button>
+        <button class="b-no" id="bn">No, cluster or artifact<span class="key">N</span></button>
+        <button class="b-uns" id="bu">Unsure<span class="key">U</span></button>
+      </div>
+      <div class="nav"><button id="prev">&larr; Previous</button><button id="next">Next &rarr;</button></div>
+      <div class="guide"><b>Count it as yes if</b> it is one cell body, clearly bigger than its neighbours, polygonal or oval, with abundant Nissl-stained cytoplasm and an eccentric or visible nucleus.
+        <ul><li><b>No</b>: two or more cells merged, a dark clump of small nuclei, a vessel, debris, or a fold.</li><li><b>Unsure</b>: out of focus or cut at the edge.</li></ul></div>
+      <div class="tally">
+        <div class="big" id="prec">-</div>
+        <div class="msg">share of scored yes/no candidates that are real CINs (detector precision)</div>
+        <table><thead><tr><th>Animal</th><th>Yes</th><th>No</th><th>Unsure</th><th>Left</th><th>Precision</th></tr></thead><tbody id="tb"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="row"><button id="copy">Copy scores as CSV</button><button id="reset">Clear all scores</button><span class="msg" id="cmsg">Scores are kept in this browser while you work.</span></div>
+  <textarea id="csv" readonly aria-label="Scores CSV"></textarea>
+</div>
+<script>
+{
+const KEY='cin-scores-v1';
+let D=[],S={},i=0;
+const $=id=>document.getElementById(id);
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const lab={yes:'Y',no:'N',uns:'?'};
+function render(){
+  if(!D.length)return;
+  const d=D[i];
+  $('img').src=d.src;
+  $('tag').textContent=(d.rat==='PN_rat3'?'PN rat 3':'SP1 rat 29')+' · '+d.image+' · cell '+d.cell+' · '+d.rel+'x typical';
+  const done=D.filter(x=>S[x.id]).length;
+  $('pos').innerHTML='Candidate <b>'+(i+1)+'</b> of '+D.length+' &nbsp;·&nbsp; '+done+' scored';
+  ['by','bn','bu'].forEach((b,k)=>$(b).classList.toggle('on',S[d.id]===['yes','no','uns'][k]));
+  $('strip').innerHTML=D.map((x,k)=>'<button data-k="'+k+'" class="'+(S[x.id]?'s-'+S[x.id]:'')+(k===i?' cur':'')+'" aria-label="Candidate '+(k+1)+'"><img src="'+x.src+'" alt=""><span>'+(S[x.id]?lab[S[x.id]]:k+1)+'</span></button>').join('');
+  const g={};
+  D.forEach(x=>{const r=x.rat==='PN_rat3'?'PN rat 3':'SP1 rat 29';g[r]=g[r]||{yes:0,no:0,uns:0,left:0};S[x.id]?g[r][S[x.id]]++:g[r].left++});
+  const all={yes:0,no:0,uns:0,left:0};Object.values(g).forEach(v=>{for(const k in all)all[k]+=v[k]});
+  const p=v=>v.yes+v.no?Math.round(100*v.yes/(v.yes+v.no))+'%':'-';
+  $('tb').innerHTML=[...Object.entries(g),['All',all]].map(([r,v])=>'<tr><td>'+r+'</td><td>'+v.yes+'</td><td>'+v.no+'</td><td>'+v.uns+'</td><td>'+v.left+'</td><td>'+p(v)+'</td></tr>').join('');
+  $('prec').textContent=p(all);
+}
+function score(v){const d=D[i];S[d.id]=S[d.id]===v?undefined:v;if(!S[d.id])delete S[d.id];save();if(S[d.id]&&i<D.length-1)i++;render()}
+$('by').onclick=()=>score('yes');$('bn').onclick=()=>score('no');$('bu').onclick=()=>score('uns');
+$('prev').onclick=()=>{i=Math.max(0,i-1);render()};$('next').onclick=()=>{i=Math.min(D.length-1,i+1);render()};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b){i=+b.dataset.k;render()}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;const k=e.key.toLowerCase();
+  if(k==='y')score('yes');else if(k==='n')score('no');else if(k==='u')score('uns');
+  else if(e.key==='ArrowRight'){i=Math.min(D.length-1,i+1);render()}else if(e.key==='ArrowLeft'){i=Math.max(0,i-1);render()}});
+$('copy').onclick=async()=>{
+  const csv='candidate_id,animal,image,cell_id,x_px,y_px,size_vs_typical,score\n'+D.map(x=>[x.id,x.rat,x.image,x.cell,x.x,x.y,x.rel,S[x.id]||''].join(',')).join('\n');
+  const t=$('csv');t.value=csv;t.style.display='block';
+  try{await navigator.clipboard.writeText(csv);$('cmsg').textContent='Copied. Paste it into the chat or a sheet.'}
+  catch(e){t.select();$('cmsg').textContent='Select the text below and copy it.'}
+};
+$('reset').onclick=()=>{if($('reset').dataset.c){S={};save();i=0;delete $('reset').dataset.c;$('reset').textContent='Clear all scores';render()}else{$('reset').dataset.c=1;$('reset').textContent='Click again to clear'}};
+fetch('cands.json').then(r=>r.json()).then(j=>{D=j;render()}).catch(()=>{$('pos').textContent='Could not load the candidate images.'});
+}
+</script>
+</body>
+</html>

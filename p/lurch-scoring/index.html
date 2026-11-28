@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lurch blind scoring</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e2e0da;
+          --yes:#1f7a3a; --no:#8a1c1c; --uns:#8a6d1c; --acc:#2b4c8c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141415; --card:#1e1e20; --ink:#f0f0f2; --mute:#a0a0a8; --line:#333338;
+            --yes:#4cc274; --no:#e2706f; --uns:#e0bc5a; --acc:#8fb0ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width:520px; margin:0 auto; padding:14px 14px 40px; }
+  h1 { font-size:19px; margin:4px 0 2px; }
+  .sub { color:var(--mute); font-size:13px; margin-bottom:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:12px; }
+  details summary { cursor:pointer; font-weight:600; }
+  details p { margin:8px 0 0; color:var(--mute); font-size:14px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; color:var(--mute); }
+  .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:6px 0 10px; }
+  .bar > div { height:100%; background:var(--acc); width:0; transition:width .2s; }
+  video { width:100%; aspect-ratio:1/1; background:#000; border-radius:10px; display:block; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  .lab { font-size:12px; color:var(--mute); width:100%; margin-top:10px; text-transform:uppercase; letter-spacing:.04em; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink);
+           border-radius:10px; padding:10px 12px; min-height:44px; cursor:pointer; }
+  button.sel { border-color:var(--acc); box-shadow:inset 0 0 0 2px var(--acc); }
+  .big { flex:1; font-weight:650; font-size:16px; }
+  .big.yes.sel { background:var(--yes); color:#fff; border-color:var(--yes); box-shadow:none; }
+  .big.no.sel  { background:var(--no);  color:#fff; border-color:var(--no);  box-shadow:none; }
+  .big.uns.sel { background:var(--uns); color:#fff; border-color:var(--uns); box-shadow:none; }
+  .chip { padding:8px 11px; min-height:40px; font-size:14px; border-radius:20px; }
+  .speed button { padding:6px 10px; min-height:36px; font-size:13px; }
+  input[type=range] { width:100%; }
+  .scrub { display:none; }
+  .scrub.on { display:block; }
+  .note { width:100%; font:inherit; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  .nav { display:flex; gap:8px; margin-top:12px; }
+  .nav button { flex:1; }
+  .status { font-size:12px; color:var(--mute); margin-top:8px; min-height:16px; }
+  .done { text-align:center; padding:24px 12px; }
+  .small { font-size:13px; color:var(--mute); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lurch scoring, blind</h1>
+  <div class="sub">KAC Day 6 and Day 8 platform clips. Score by your own sense of lurching.</div>
+
+  <div class="card">
+    <details>
+      <summary>How to score</summary>
+      <p>Each clip is 2.5 seconds and loops. You don't know which clips the detector picked and which are random moments, and the clip numbers are shuffled.</p>
+      <p>Answer <b>Lurch?</b> with your own definition. If yes and you can, pause and drag the slider to the frame where the lurch starts, then tap <b>Lurch starts here</b>. That frame is what the classifier learns from, so it matters more than anything else.</p>
+      <p>Tags are optional and help sort out what the detector confuses with lurching.</p>
+      <p>Answers save to your account as you go, so you can stop and pick up later, including on another device.</p>
+    </details>
+  </div>
+
+  <div id="app" class="card">
+    <div class="top"><span id="pos">Loading clips</span><span id="count"></span></div>
+    <div class="bar"><div id="prog"></div></div>
+    <video id="vid" muted playsinline loop autoplay preload="auto"></video>
+    <div class="row speed">
+      <span class="small">Speed</span>
+      <button data-rate="1">1x</button><button data-rate="0.5">0.5x</button><button data-rate="0.25">0.25x</button>
+      <button id="pause">Pause</button>
+    </div>
+
+    <div class="lab">Lurch?</div>
+    <div class="row">
+      <button class="big yes" data-ans="yes">Yes</button>
+      <button class="big no" data-ans="no">No</button>
+      <button class="big uns" data-ans="unsure">Unsure</button>
+    </div>
+
+    <div id="scrubBox" class="scrub">
+      <div class="lab">Where does it start? (optional)</div>
+      <input id="scrub" type="range" min="0" max="2.5" step="0.0333" value="0">
+      <div class="row">
+        <button id="markOnset">Lurch starts here</button>
+        <span id="onsetTxt" class="small"></span>
+      </div>
+    </div>
+
+    <div class="lab">Also in the clip (optional)</div>
+    <div class="row" id="tags"></div>
+
+    <div class="lab">Note (optional)</div>
+    <input id="note" class="note" type="text" maxlength="200" placeholder="Anything worth saying">
+
+    <div class="nav">
+      <button id="prev">Back</button>
+      <button id="skip">Next unscored</button>
+      <button id="next">Next</button>
+      <button id="dl" style="display:none">Download my answers</button>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="small" id="who"></div>
+</div>
+
+<script>
+const TAGS = ["Turning / pivot", "Head only", "Rearing", "Leaving", "Grooming", "Still", "Tracking looks off"];
+let clips = [], i = 0, answers = {}, uid = null, db = null, docRef = null;
+let saveTimer = null, saving = false, dirty = false;
+const $ = (id) => document.getElementById(id);
+const vid = $("vid");
+
+function cur() { return clips[i] && clips[i].id; }
+function ans() { const c = cur(); return (answers[c] = answers[c] || {}); }
+function scored() { return Object.values(answers).filter(a => a.lurch).length; }
+
+function render() {
+  if (!clips.length) return;
+  const c = cur(), a = answers[c] || {};
+  $("pos").textContent = `Clip ${i + 1} of ${clips.length} (${c})`;
+  $("count").textContent = `${scored()} scored`;
+  $("prog").style.width = (100 * scored() / clips.length) + "%";
+  if (vid.dataset.clip !== c) {
+    vid.dataset.clip = c; vid.src = `clips/${c}.mp4`; vid.playbackRate = curRate;
+    vid.play().catch(() => {}); $("pause").textContent = "Pause";
+  }
+  document.querySelectorAll("[data-ans]").forEach(b => b.classList.toggle("sel", a.lurch === b.dataset.ans));
+  $("scrubBox").classList.toggle("on", a.lurch === "yes");
+  $("onsetTxt").textContent = a.onset_s != null ? `Marked at ${a.onset_s.toFixed(2)} s` : "";
+  document.querySelectorAll("#tags button").forEach(b => b.classList.toggle("sel", (a.tags || []).includes(b.dataset.tag)));
+  $("note").value = a.note || "";
+  $("prev").disabled = i === 0;
+}
+
+function changed() {
+  ans().t = Date.now(); dirty = true; render();
+  clearTimeout(saveTimer); saveTimer = setTimeout(save, 700);
+}
+
+async function save() {
+  if (!docRef) { $("status").textContent = "Not saving: open this page signed in to claude.ai to keep answers."; return; }
+  if (saving) { saveTimer = setTimeout(save, 500); return; }
+  if (!dirty) return;
+  saving = true; dirty = false; $("status").textContent = "Saving";
+  try {
+    await docRef.set({ answers, updated: Date.now(), n_scored: scored() });
+    $("status").textContent = "Saved";
+  } catch (e) {
+    dirty = true;
+    $("status").textContent = e && e.code === "invalid_argument"
+      ? "This account can't save here. Ask Kobe for Contributor access."
+      : "Couldn't save yet. It will try again on your next answer.";
+  } finally { saving = false; }
+}
+
+let curRate = 1;
+document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
+  curRate = +b.dataset.rate; vid.playbackRate = curRate;
+  document.querySelectorAll("[data-rate]").forEach(x => x.classList.toggle("sel", x === b));
+});
+document.querySelector('[data-rate="1"]').classList.add("sel");
+$("pause").onclick = () => {
+  if (vid.paused) { vid.play().catch(() => {}); $("pause").textContent = "Pause"; }
+  else { vid.pause(); $("pause").textContent = "Play"; }
+};
+document.querySelectorAll("[data-ans]").forEach(b => b.onclick = () => {
+  ans().lurch = b.dataset.ans;
+  if (b.dataset.ans !== "yes") delete ans().onset_s;
+  changed();
+});
+$("scrub").oninput = (e) => { vid.pause(); $("pause").textContent = "Play"; vid.currentTime = +e.target.value; };
+$("markOnset").onclick = () => { ans().onset_s = Math.round(vid.currentTime * 1000) / 1000; changed(); };
+const tagBox = $("tags");
+TAGS.forEach(t => {
+  const b = document.createElement("button"); b.className = "chip"; b.dataset.tag = t; b.textContent = t;
+  b.onclick = () => { const a = ans(); a.tags = a.tags || [];
+    a.tags = a.tags.includes(t) ? a.tags.filter(x => x !== t) : a.tags.concat(t); changed(); };
+  tagBox.appendChild(b);
+});
+$("note").onchange = (e) => { ans().note = e.target.value.trim(); changed(); };
+$("prev").onclick = () => { if (i > 0) { i--; render(); } };
+$("next").onclick = () => { if (i < clips.length - 1) { i++; render(); } else showDone(); };
+$("skip").onclick = () => {
+  const k = clips.findIndex((c, j) => j > i && !(answers[c.id] || {}).lurch);
+  const k0 = k >= 0 ? k : clips.findIndex(c => !(answers[c.id] || {}).lurch);
+  if (k0 >= 0) { i = k0; render(); } else showDone();
+};
+function showDone() {
+  $("status").textContent = scored() === clips.length
+    ? "All clips scored. Thank you. You can still go back and change answers."
+    : `${clips.length - scored()} clips still unscored.`;
+}
+
+function localMode() {
+  const KEY = "lurch_answers_v1";
+  try { const a = JSON.parse(localStorage.getItem(KEY) || "{}"); if (a && typeof a === "object") answers = a; } catch (e) {}
+  docRef = { set: async (d) => { localStorage.setItem(KEY, JSON.stringify(d.answers)); } };
+  const k = clips.findIndex(c => !(answers[c.id] || {}).lurch); i = k >= 0 ? k : 0;
+  const dl = $("dl"); dl.style.display = "";
+  dl.onclick = () => { const b = new Blob([JSON.stringify({ answers, n_scored: scored(), exported: new Date().toISOString() }, null, 1)], { type: "application/json" });
+    const u = URL.createObjectURL(b); const x = document.createElement("a"); x.href = u; x.download = "lurch_answers.json"; x.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+  $("status").textContent = scored() ? `Picked up where you left off (${scored()} scored). Answers save in this browser; use Download to send them.` : "Answers save in this browser as you go. Use Download my answers when finished.";
+  render();
+}
+
+async function init() {
+  try { clips = await (await fetch("clips.json")).json(); }
+  catch (e) { $("pos").textContent = "Couldn't load the clip list."; return; }
+  render();
+  if (typeof claude === "undefined") { localMode(); return; }
+  const user = await claude.use("user");
+  db = await claude.use("db");
+  uid = user ? await user.id() : null;
+  if (!db || !uid) { $("status").textContent = "Not saving: open this page signed in to claude.ai to keep answers."; return; }
+  docRef = db.collection("ratings").doc(uid);
+  const timer = setTimeout(() => { $("status").textContent = "Saved answers can't be reached yet."; }, 10000);
+  try {
+    const snap = await docRef.get();
+    clearTimeout(timer);
+    if (snap.exists && snap.data().answers) {
+      answers = JSON.parse(JSON.stringify(snap.data().answers));
+      const k = clips.findIndex(c => !(answers[c.id] || {}).lurch);
+      i = k >= 0 ? k : 0;
+      $("status").textContent = `Picked up where you left off (${scored()} scored).`;
+    } else { $("status").textContent = "Answers save as you go."; }
+  } catch (e) { clearTimeout(timer); $("status").textContent = "Saved answers can't be reached yet."; }
+  render();
+}
+init();
+</script>
+</body>
+</html>

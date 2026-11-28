@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From decision to circuit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: thesis-grade synthesis; mechanistic, sourced, explicit about what is measured vs hypothesised
+   IDEA: a circuit wiring diagram annotated like a lab notebook: each node carries its role and your measurement
+   PICTURE: the basal ganglia loop drawn large, nodes coloured by what the data says, phases of the decision mapped onto it
+   COLOUR and TYPE: white ground, stain blue for measured, myelin magenta for the indirect-pathway finding, amber for hypotheses; Sora + Inter
+   LAYOUT: circuit diagram first with the headline; then phase table; per-rat table; within-batch bars; predictions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f1c);--ink:light-dark(#121a2e,#e6ecfb);--mute:light-dark(#4b5675,#a3afcc);
+--line:light-dark(#dde3f0,#25304d);--plate:light-dark(#f4f7fd,#121a30);--blue:light-dark(#2f6fd6,#6aa0f5);--mag:light-dark(#b3369e,#e07ad0);--amber:light-dark(#b7791f,#e7b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:700}h2{font-size:clamp(23px,3vw,32px);font-weight:600}h3{font-size:18px;font-weight:600}
+p{margin:0 0 .9em;max-width:72ch}.mute{color:var(--mute)}.small{font-size:13.5px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:520px;border-radius:12px;background:var(--plate)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars{position:relative;min-height:300px}.bars>svg{position:absolute;inset:0;width:100%;height:100%}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}.m{background:var(--blue)}.h{background:var(--amber)}.f{background:var(--mag)}
+.two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(18px,3vw,40px);align-items:start}
+.imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.imgs img{width:100%;border-radius:8px;display:block}.imgs figure{margin:0}.imgs figcaption{font-size:12.5px;color:var(--mute)}
+ol,ul{padding-left:1.2em;max-width:76ch}li{margin:.45em 0}
+a{color:var(--blue)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:620px}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>The checking decision maps onto the circuit you imaged, and the first difference shows up in GPe and STN</h1>
+  <p>Each phase of the departure sequence lines up with a part of the basal ganglia loop that has a known role in deliberation and commitment. Within one staining batch, the stayer rat has about half the large-neuron density of the checker in GPe and STN, while the striatum matches. Two animals: this is a hypothesis with a mechanism, not a result.</p>
+  <div class="fig" id="circ"><svg role="img" aria-label="Basal ganglia loop annotated with the decision phases and per-rat measurements"></svg></div>
+  <p class="small mute" style="margin-top:10px"><span class="tag m">measured</span> in your Nissl &nbsp; <span class="tag f">difference</span> within batch, stayer vs checker &nbsp; <span class="tag h">hypothesis</span> from the literature, not yet measured</p>
+</div></header>
+
+<section class="band" style="background:var(--plate)"><div class="wrap">
+  <h2>Each phase, its candidate circuit, and the evidence</h2>
+  <div class="scroll"><table>
+    <tr><th>Phase in your data</th><th>Candidate circuit</th><th>Why (published)</th><th>What you'd measure</th></tr>
+    <tr><td><b>Head scanning while circling the goal</b><br><span class="small mute">higher in rats that later leave</span></td><td>Hippocampus → ventral/dorsomedial striatum</td><td>Head scanning of this kind is classic VTE, the "pause and look" read as deliberation <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5029271">(Redish 2016)</a>; it is quantified as integrated head angular velocity, which is what your scan measure is <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6620703/figure/F0007">(Schmidt et al. 2019)</a>. Hippocampus is specifically implicated in spatial VTE <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3483638">(Bett et al. 2012)</a>.</td><td>Hippocampal sections (not yet imaged)</td></tr>
+    <tr><td><b>Commitment</b><br><span class="small mute">scanning stops, head–body straightens ~1.5 s before launch</span></td><td>Cortex → STN ↔ GPe ("hold your horses")</td><td>The STN is proposed to raise the decision threshold during conflict, buying time before an action is released <a href="https://ski.clps.brown.edu/papers/Frank06.pdf">(Frank 2006)</a>; mPFC theta drives that threshold through the STN in humans <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3394226">(Cavanagh et al. 2011)</a>, and STN spiking rises with decision conflict <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3296967">(Zaghloul et al. 2012)</a>.</td><td><span class="tag f">measured</span> GPe and STN large-neuron density</td></tr>
+    <tr><td><b>Leaving vs staying as a trait</b><br><span class="small mute">12 of 29 rats leave; stayers circle the goal</span></td><td>Dorsal striatum, cholinergic interneurons</td><td>CINs are about 1% of striatal neurons and pDMS CINs are needed to keep new and old learning apart <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3863609">(Bradfield et al. 2013)</a>; striatal CINs are required when competing navigation strategies have to be arbitrated <a href="https://www.jneurosci.org/content/jneuro/42/7/1303.full.pdf">(Beccaria et al. 2022)</a>.</td><td><span class="tag m">measured</span> putative CINs (large striatal somata), unvalidated</td></tr>
+    <tr><td><b>Launch</b></td><td>EPN/GPi → thalamus → motor output</td><td>Release of the selected action once the threshold is crossed (same models).</td><td>EPN imaged in rats 7, 18 and 30 (not yet measured); thalamus at 100x only</td></tr>
+  </table></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Within one staining batch</h2>
+    <p>Rat 7 (stayer) and rat 18's <code>SP!_</code> slides share a stain and look alike, so this is the only fair comparison between a stayer and a checker. Large Nissl-dark somata per mm² of tissue, fiber bundles excluded.</p>
+    <div class="bars" id="bars"><svg role="img" aria-label="Large-neuron density, rat 7 versus rat 18, by region"></svg></div>
+    <p class="small mute">Rat 18's other slide set reads 40 (DLS) and 33 (DMS): staining batch alone moves this measure by 2.5×, which is why only within-batch numbers are shown.</p>
+  </div>
+  <div>
+    <h3>What the detector picks up</h3>
+    <div class="imgs">
+      <figure><img src="img/large_rat07.jpg" alt="Large-soma detections, rat 7 DLS"><figcaption>Rat 7, DLS, 10x</figcaption></figure>
+      <figure><img src="img/large_rat30.jpg" alt="Large-soma detections, rat 30 CPu"><figcaption>Rat 30, CPu, 10x</figcaption></figure>
+    </div>
+    <p class="small" style="margin-top:10px">Orange rings: blobs at cell-body scale (8–15 µm radius) that stand out from the local stain. Some are single large somata; some are tight clusters of nuclei. The striatal counts (60–110 per mm²) are the right order for cholinergic interneurons, but nothing here is validated. ChAT staining on adjacent sections is what turns "putative" into a count.</p>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--plate)"><div class="wrap">
+  <h2>Every histology rat, behaviour next to tissue</h2>
+  <div class="scroll"><table id="ratab"></table></div>
+  <p class="small mute" style="margin-top:8px">Rat 12 and rat 30 are blue-stain slides; rat 7 and rat 18 are magenta-batch (rat 18 has both). Rat 29 has only high-magnification CPu and rat 8 only habenula, so neither enters the tissue columns.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The predictions, and what it takes to test them</h2>
+  <ol>
+    <li><b>GPe and STN large-neuron density is higher in rats that leave the goal</b> and tracks early head scanning, if the STN–GPe loop sets how long rats deliberate before committing.</li>
+    <li><b>Striatal CIN density does not separate stayers from checkers</b> on Day 6, but should track how flexibly a rat switches strategy across days (a different measure from leaving).</li>
+    <li><b>The commitment point (scanning stops, body straightens) should be sharper in rats with denser STN</b>: a faster, cleaner transition from deliberation to action.</li>
+  </ol>
+  <h3 style="margin-top:20px">To test them</h3>
+  <ul>
+    <li><b>One staining batch.</b> Stain a matched-level section of striatum, GPe and STN from every available SP1 brain together, and image them at 10x in one session. Batch effects here are 2.5×, larger than the effect being tested.</li>
+    <li><b>Validate the cell type.</b> ChAT (with Dr. Falcone's DAB protocol) on adjacent striatal sections; PV for the GPe/STN loop.</li>
+    <li><b>Enough brains.</b> Detecting a brain–behaviour correlation of r = 0.6 with 80% power takes about 20 rats (r = 0.7: 14; r = 0.5: 30). SP1 has 29 tracked rats; the limit is sectioned brains.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROWS=[{rat:7,sex:'M',beh:'stayer',exc:0,scan:0.031,str:78,gpe:39,stn:41,batch:'magenta'},{rat:12,sex:'F',beh:'stayer',exc:0,scan:0.035,str:72,gpe:null,stn:null,batch:'blue'},{rat:18,sex:'M',beh:'checker',exc:4,scan:0.078,str:63,gpe:79,stn:85,batch:'both'},{rat:30,sex:'F',beh:'checker',exc:6,scan:0.064,str:107,gpe:77,stn:78,batch:'blue'}];
+const f=v=>v==null?'–':Math.round(v);
+document.getElementById('ratab').innerHTML='<tr><th>Rat</th><th>Sex</th><th>Day 6</th><th class="num">Excursions</th><th class="num">Early scanning</th><th class="num">Striatum large/mm²</th><th class="num">GPe large/mm²</th><th class="num">STN large/mm²</th><th>Stain batch</th></tr>'+ROWS.map(r=>`<tr><td>${r.rat}</td><td>${r.sex}</td><td>${r.beh}</td><td class="num">${r.exc}</td><td class="num">${r.scan.toFixed(3)}</td><td class="num">${f(r.str)}</td><td class="num">${f(r.gpe)}</td><td class="num">${f(r.stn)}</td><td>${esc(r.batch)}</td></tr>`).join('');
+// within-batch bars
+const B=[['DLS',96,102],['DMS',67,75],['GPe',39,101],['STN',41,85]];
+const bel=document.getElementById('bars'),bs=bel.querySelector('svg');
+const cs=getComputedStyle(document.documentElement);
+const drawB=()=>{const W=bel.clientWidth,H=bel.clientHeight,m={l:44,r:10,t:16,b:44},mx=120;const gw=(W-m.l-m.r)/B.length,bw=Math.min(36,gw*0.3);
+  const Y=v=>H-m.b-v/mx*(H-m.t-m.b);let s='';[0,40,80,120].forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`);
+  B.forEach(([n,a,b],i)=>{const cx=m.l+gw*i+gw/2;const hi=n==='GPe'||n==='STN';
+    s+=`<rect x="${cx-bw-3}" y="${Y(a)}" width="${bw}" height="${Y(0)-Y(a)}" fill="var(--amber)" rx="3"/><rect x="${cx+3}" y="${Y(b)}" width="${bw}" height="${Y(0)-Y(b)}" fill="${hi?'var(--mag)':'var(--blue)'}" rx="3"/>`;
+    s+=`<text x="${cx-bw/2-3}" y="${Y(a)-5}" text-anchor="middle" font-size="12" fill="var(--ink)">${a}</text><text x="${cx+bw/2+3}" y="${Y(b)-5}" text-anchor="middle" font-size="12" fill="var(--ink)">${b}</text>`;
+    s+=`<text x="${cx}" y="${H-m.b+18}" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="600">${n}</text>`});
+  s+=`<rect x="${m.l}" y="${H-16}" width="10" height="10" fill="var(--amber)"/><text x="${m.l+14}" y="${H-7}" font-size="12" fill="var(--mute)">rat 7, stayer</text><rect x="${m.l+110}" y="${H-16}" width="10" height="10" fill="var(--blue)"/><text x="${m.l+124}" y="${H-7}" font-size="12" fill="var(--mute)">rat 18, checker (same batch)</text>`;
+  bs.innerHTML=s};
+new ResizeObserver(drawB).observe(bel);
+// circuit diagram
+const cel=document.getElementById('circ'),cv=cel.querySelector('svg');
+const drawC=()=>{const W=cel.clientWidth,H=cel.clientHeight,nar=W<700;
+  const N=nar?{ctx:[.5,.07],hip:[.18,.24],str:[.5,.3],gpe:[.22,.54],stn:[.5,.66],epn:[.8,.54],thal:[.5,.9]}:{ctx:[.5,.09],hip:[.12,.3],str:[.4,.32],gpe:[.3,.62],stn:[.55,.8],epn:[.72,.55],thal:[.88,.25]};
+  const P=k=>[N[k][0]*W,N[k][1]*H];const bw=nar?132:170,bh=nar?66:74;
+  const node=(k,title,sub,kind)=>{const [x,y]=P(k);const col=kind==='f'?'var(--mag)':kind==='m'?'var(--blue)':'var(--amber)';
+    return `<g><rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="12" fill="var(--bg)" stroke="${col}" stroke-width="2.5"/><text x="${x}" y="${y-bh/2+24}" text-anchor="middle" font-family="Sora,sans-serif" font-weight="600" font-size="${nar?14:16}" fill="var(--ink)">${esc(title)}</text>${sub.map((l,i)=>`<text x="${x}" y="${y-bh/2+43+i*15}" text-anchor="middle" font-size="${nar?11.5:12.5}" fill="var(--mute)">${esc(l)}</text>`).join('')}</g>`};
+  const edge=(a,b,lbl,inh)=>{const [x1,y1]=P(a),[x2,y2]=P(b);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);const ux=dx/L,uy=dy/L;
+    const sx=x1+ux*(bh*0.75),sy=y1+uy*(bh*0.62),ex=x2-ux*(bh*0.8),ey=y2-uy*(bh*0.66);
+    let s=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="var(--mute)" stroke-width="1.6" ${inh?'stroke-dasharray="5 4"':''} marker-end="url(#ar)"/>`;
+    if(lbl&&!nar)s+=`<text x="${(sx+ex)/2+8}" y="${(sy+ey)/2-6}" font-size="12" fill="var(--amber)">${esc(lbl)}</text>`;return s};
+  let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>`;
+  s+=edge('ctx','str','')+edge('hip','str','scanning')+edge('ctx','stn','hyperdirect: hold')+edge('str','gpe','',1)+edge('gpe','stn','',1)+edge('stn','gpe','')+edge('stn','epn','')+edge('str','epn','',1)+edge('epn','thal','launch',1)+edge('thal','ctx','');
+  s+=node('ctx','Cortex (mPFC)',['conflict signal'],'h')+node('hip','Hippocampus',['spatial VTE','not imaged'],'h')+node('str','Striatum',['putative CINs','stayer 72–78 · checker 63–107'],'m')+node('gpe','GPe',['rat 7: 39 · rat 18: 101','same batch'],'f')+node('stn','STN',['rat 7: 41 · rat 18: 85','same batch'],'f')+node('epn','EPN (rodent GPi)',['output gate'],'h')+node('thal','Thalamus',['100x only'],'h');
+  cv.innerHTML=s};
+new ResizeObserver(drawC).observe(cel);
+}
+</script>
+</body>
+</html>

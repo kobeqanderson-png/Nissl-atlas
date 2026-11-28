@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision and whole brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lab result that surprised its author; concrete, timeline-driven, honest about limits
+   IDEA: an oscilloscope trace of a decision, then a slide box opened onto two whole brains
+   PICTURE: the aligned pre-departure kinematics, large, with the launch line; then a layered section viewer
+   COLOUR and TYPE: deep night ground #0b1226 for the decision band, stain blue and myelin magenta; Sora + Inter
+   LAYOUT: dark band with the trace and the decoder; white band with the section viewer and its controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f1c);--ink:light-dark(#121a2e,#e6ecfb);--mute:light-dark(#4b5675,#a3afcc);
+--night:#0b1226;--line:light-dark(#dde3f0,#25304d);--plate:light-dark(#f4f7fd,#121a30);--mag:light-dark(#b3369e,#e07ad0);--blue:light-dark(#2f6fd6,#6aa0f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .45em}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:700}h2{font-size:clamp(23px,3vw,32px);font-weight:600}h3{font-size:18px;font-weight:600}
+p{margin:0 0 .9em;max-width:70ch}.mute{color:var(--mute)}.small{font-size:13.5px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.dark{background:var(--night);color:#e9eefc}.dark .mute{color:#a6b2d6}
+.fig{position:relative;min-height:400px;border-radius:12px;background:rgba(255,255,255,.04)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;margin:10px 0}.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:22px 0 8px}
+.stat{border-top:2px solid rgba(255,255,255,.25);padding-top:10px}.stat b{display:block;font-family:Sora,sans-serif;font-size:clamp(26px,3.4vw,36px);line-height:1.1}
+.phase{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.phase div{background:rgba(255,255,255,.05);border-radius:10px;padding:12px 14px;font-size:14.5px}.phase em{font-style:normal;font-family:Sora,sans-serif;color:#ffd38a;display:block;margin-bottom:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
+button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.viewer{position:relative;border-radius:12px;overflow:hidden;background:#f5f6fa;border:1px solid var(--line)}
+.viewer img{display:block;width:100%;height:auto;transition:opacity .35s}
+.secgrid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(18px,3vw,36px);align-items:start}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}.tbl td{padding:7px 0;border-bottom:1px solid var(--line)}.tbl td:last-child{text-align:right;font-weight:600}
+ul{padding-left:1.1em;max-width:75ch}li{margin:.35em 0}
+@media(max-width:860px){.secgrid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.viewer img{transition:none}}
+</style>
+</head>
+<body>
+<header class="band dark"><div class="wrap">
+  <h1>Rats commit to leaving the goal about 1.5 seconds before they go</h1>
+  <p class="mute" id="lede"></p>
+  <div class="fig" id="trace"><svg role="img" aria-label="Average body kinematics aligned to the moment of departure"></svg></div>
+  <div class="key" id="key"></div>
+  <p class="mute small">Each line: change from that rat's resting baseline (4 to 2.5 s before launch), in standard units, averaged over every departure; shading = ±1 SE. Launch = the last frame inside the goal zone before the rat swims off. Videos run at 30 frames/s, confirmed from the labeled files.</p>
+  <div class="phase">
+    <div><em>~1.5 s before</em>Head scanning drops and the head–body line straightens: the rat stops craning while circling the goal, and the body starts to stretch.</div>
+    <div><em>~0.5 s before</em>The rat rotates to face away from the goal, still fully stretched.</div>
+    <div><em>Launch</em>Only now do speed and outward velocity jump. The decision is visible well before the movement.</div>
+  </div>
+  <h2 style="margin-top:34px">Checked against the video</h2>
+  <p class="mute">Frames from the labeled Day 6 videos around two departures (rat 24, top; rat 21, bottom), cropped on the rat, every 0.5 s from 2.5 s before launch to 0.5 s after. Rats don't sit on the platform: they swim tight circles around the goal (right, the pale disc is the platform; rings mark the zone used here). Single frames are noisy, but the straightening is visible.</p>
+  <div style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:14px;align-items:start"><img src="img/strips.jpg" alt="Video frames around two departures" style="width:100%;border-radius:8px"><img src="img/goal_zone.jpg" alt="Full video frame with goal zone marked" style="width:100%;border-radius:8px"></div>
+  <h2 style="margin-top:34px">A decoder sees it coming in rats it has never seen</h2>
+  <p class="mute">One-second windows of behaviour while circling the goal, labelled by whether a launch follows within 2 s. Trained on all rats but one, tested on the held-out rat, repeated for every rat.</p>
+  <div class="stats" id="stats"></div>
+  <p class="small" style="margin-top:14px"><b>The twist:</b> across rats, the heavy head-scanners are the ones that leave (previous page). Within a rat, scanning drops in the seconds before it leaves. So scanning marks a rat that is weighing the option, and the moment it stops scanning marks the decision. That's the trait-versus-state split VTE work predicts, now visible in your pose data.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>Two whole brains, every nucleus mapped</h2>
+  <p>Your tile grids, stitched by matching features between every pair of tiles (no reliance on file names, which run in a snake pattern). Every nucleus was detected tile by tile and placed in section coordinates, then the tissue was cut into 60 µm patches and clustered with no anatomical labels.</p>
+  <div class="ctl" role="group" aria-label="Rat"><button data-r="rat18" aria-pressed="true">Rat 18 · male · checker</button><button data-r="rat12" aria-pressed="false">Rat 12 · female · stayer</button></div>
+  <div class="secgrid">
+    <div>
+      <div class="ctl" role="group" aria-label="Layer"><button data-l="tissue" aria-pressed="true">Tissue</button><button data-l="cells" aria-pressed="false">Every nucleus</button><button data-l="regions" aria-pressed="false">Self-sorted regions</button></div>
+      <div class="viewer"><img id="secimg" src="img/rat18_tissue.jpg" alt="Stitched coronal Nissl section"></div>
+    </div>
+    <div>
+      <table class="tbl" id="sectab"></table>
+      <p class="small" id="layernote" style="margin-top:14px"></p>
+    </div>
+  </div>
+</div></section>
+
+
+<section class="band"><div class="wrap">
+  <h2>Near-miss test: no slowing, no glance</h2>
+  <p>The other half of checking is the approach. During excursions, rats often pass close to the goal without going in (81 passes, 15 rats). As a control, the same rats' passes by three points at the same distance from the pool centre, rotated 90°, 180° and 270° (254 passes).</p>
+  <table class="tbl" style="max-width:640px">
+    <tr><td>Speed at closest approach, goal (× that excursion's median)</td><td>1.01</td></tr>
+    <tr><td>Same, control points</td><td>1.01</td></tr>
+    <tr><td>Rats slower at goal than control</td><td>8 of 15 · p = 0.81</td></tr>
+    <tr><td>Rats pointing head more toward the goal than toward controls</td><td>4 of 15 · p = 0.02 (the other way)</td></tr>
+  </table>
+  <p class="small" style="margin-top:12px">So on Day 6 of SP1, rats passing the goal neither slow down nor glance at it; if anything, they point slightly away. Combined with the departure result, the pattern is: the decision shows up when leaving the goal, not when passing it. That's worth checking in the archival cohort before treating near-miss slowing as a general signature.</p>
+</div></section>
+<section class="band" style="background:var(--plate)"><div class="wrap">
+  <h2>What holds and what doesn't</h2>
+  <ul class="small">
+    <li>Departures: 47 from 15 rats (a 4-s lead-in is needed, which drops the earliest ones). Rats that never leave contribute nothing to the timeline, so it describes how leavers leave, not why stayers stay.</li>
+    <li>The decoder's precision is modest in absolute terms: 2% of windows precede a launch, and it raises that to about 13% among its top guesses. Useful as a signal, not a detector.</li>
+    <li>Earlier versions of these pages used ~22 frames/s; the videos are 30 frames/s and each clip is 131–134 s, not 180 s. All times here use the true rate.</li>
+    <li>The two sections are different anterior-posterior levels and different stains (rat 18 magenta/myelin, rat 12 blue), so the region maps are compared within each brain, not across them. Rat 18's section was mounted upside down and is flipped here.</li>
+    <li>Nuclei at 4x are detected at their darkest; faint ones are missed, so densities are relative within a section.</li>
+    <li>Region symmetry is the check that the parcellation follows anatomy: the left and right halves get the same label far more often than shuffled labels do (rat 18: 39% vs 19%; rat 12: 31% vs 24%).</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={head_body_bend:'#ffd38a',head_scan:'#7fd3ff',stretch:'#b9f27c',facing_out:'#e07ad0',speed:'#ffffff'};
+Promise.all([fetch('decision.json').then(r=>r.json()),fetch('sections.json').then(r=>r.json())]).then(([D,S])=>{
+  document.getElementById('lede').textContent=`Every departure from the platform in the Day 6 test (${D.n_dep} departures from ${D.n_rats} rats), lined up on the moment of launch, using the full DeepLabCut skeleton. The body changes in a fixed order, starting well before the rat moves.`;
+  const el=document.getElementById('trace'),svg=el.querySelector('svg'),ks=Object.keys(COL);
+  document.getElementById('key').innerHTML=ks.map(k=>`<span><i style="background:${COL[k]}"></i>${esc(D.curves[k].label)}</span>`).join('');
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight,m={l:46,r:16,t:18,b:42},nar=W<520;
+    const t=D.t,x0=-3,x1=2,y0=-1,y1=1.8;const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+    let s='';[-1,0,1].forEach(v=>s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,${v===0?.35:.12})"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#a6b2d6">${v>0?'+':''}${v}</text>`);
+    (nar?[-3,-2,-1,0,1,2]:[-3,-2.5,-2,-1.5,-1,-.5,0,.5,1,1.5,2]).forEach(v=>s+=`<text x="${X(v)}" y="${H-m.b+18}" text-anchor="middle" font-size="12" fill="#a6b2d6">${v}</text>`);
+    s+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="#a6b2d6">seconds relative to launch</text>`;
+    s+=`<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}" stroke="#ffd38a" stroke-dasharray="4 4"/><text x="${X(0)+6}" y="${m.t+12}" font-size="12" fill="#ffd38a">launch</text>`;
+    s+=`<rect x="${X(-2)}" y="${m.t}" width="${X(0)-X(-2)}" height="${H-m.t-m.b}" fill="rgba(255,211,138,.06)"/>`;
+    ks.forEach(k=>{const c=D.curves[k];const idx=t.map((v,i)=>i).filter(i=>t[i]>=x0&&t[i]<=x1);
+      const up=idx.map(i=>`${X(t[i]).toFixed(1)},${Y(Math.min(y1,c.mean[i]+c.se[i])).toFixed(1)}`),dn=idx.slice().reverse().map(i=>`${X(t[i]).toFixed(1)},${Y(Math.max(y0,c.mean[i]-c.se[i])).toFixed(1)}`);
+      s+=`<polygon points="${up.concat(dn).join(' ')}" fill="${COL[k]}" opacity=".13"/>`;
+      s+=`<polyline fill="none" stroke="${COL[k]}" stroke-width="2.3" points="${idx.map(i=>`${X(t[i]).toFixed(1)},${Y(Math.max(y0,Math.min(y1,c.mean[i]))).toFixed(1)}`).join(' ')}"/>`});
+    svg.innerHTML=s};
+  const ro=new ResizeObserver(draw);ro.observe(el);
+  const L=D.decoder.models.logistic;
+  document.getElementById('stats').innerHTML=[[L.auc.toFixed(2),'held-out-rat AUC (logistic)'],[D.decoder.models.boosted.auc.toFixed(2),'held-out-rat AUC (boosted trees)'],[`${(L.ap/L.base_rate).toFixed(0)}×`,`precision lift over the ${(L.base_rate*100).toFixed(0)}% base rate`],['p < 0.005','label shuffle within rat, 200 permutations']].map(([a,b])=>`<div class="stat"><b>${a}</b><span class="mute small">${esc(b)}</span></div>`).join('');
+  // section viewer
+  let rat='rat18',layer='tissue';const img=document.getElementById('secimg');
+  const notes={tissue:'The stitched section as imaged, glass dimmed. Rat 18 is myelin-magenta: corpus callosum and the striatal fiber bundles stand out.',cells:'Every detected nucleus as a point, brighter where cells crowd. Cortical layers and the cell-dense ventral bands light up; fiber tracts go dark.',regions:'Seven regions the tissue sorted itself into, from density, nucleus size, stain, texture and fiber alignment. No atlas was used, yet corpus callosum, ventricles, septum and the cortical rim come out on both sides.'};
+  const tab=()=>{const s=S[rat];document.getElementById('sectab').innerHTML=[['Tiles stitched',s.tiles],['Nuclei mapped',s.n_nuclei.toLocaleString()],['Tissue area',s.area_mm2.toFixed(1)+' mm²'],['Nuclei per mm² (4x)',Math.round(s.n_nuclei/s.area_mm2).toLocaleString()],['Left–right region agreement',Math.round(s.sym*100)+'%'],['Same, labels shuffled',Math.round(s.null*100)+'%']].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');document.getElementById('layernote').textContent=notes[layer]};
+  const show=()=>{img.style.opacity=0;setTimeout(()=>{img.src=`img/${rat}_${layer}.jpg`;img.onload=()=>img.style.opacity=1},150);tab()};
+  document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{rat=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));show()}));
+  document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{layer=b.dataset.l;document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));show()}));
+  ['rat12','rat18'].forEach(r=>['tissue','cells','regions'].forEach(l=>{const i=new Image();i.src=`img/${r}_${l}.jpg`}));
+  tab();
+}).catch(()=>{document.getElementById('lede').textContent='The data files did not load; reload the page.'});
+}
+</script>
+</body>
+</html>

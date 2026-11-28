@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nissl imaging tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a bench tool - calm, exact, readable at arm's length from the microscope
+   IDEA: a slide-box map: one row per region, one column per animal, each well fills as fields are captured
+   PICTURE: the region x animal grid itself, at the top, filling as you go
+   COLOUR and TYPE: white ground, ink, thionin blue for Nissl, magenta for myelin accents; Inter
+   LAYOUT: setup row, grid left / region card right, stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111316);--panel:light-dark(#f3f5f8,#1a1d22);--ink:light-dark(#15181c,#eceef1);--muted:light-dark(#5d6570,#a2aab5);--line:light-dark(#dce1e7,#2b3037);--blue:light-dark(#1d5fbf,#6aa5f2);--mag:light-dark(#b0236a,#ee6aa8);--ok:light-dark(#137a3e,#4cc581);--warn:light-dark(#8a6100,#e0b04a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.08;margin:0 0 4px;font-weight:700;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 18px;max-width:75ch}
+.setup{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--panel);border-radius:12px;padding:14px 16px;margin-bottom:20px}
+.setup label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+input,select{font:16px Inter,sans-serif;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.status{font-size:13px;color:var(--muted);margin-left:auto;max-width:36ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(16px,2.6vw,36px);align-items:start}
+table.grid{width:100%;border-collapse:collapse}
+.grid th{font-size:13px;color:var(--muted);font-weight:500;text-align:left;padding:6px 8px}
+.grid td{padding:5px 6px;border-top:1px solid var(--line)}
+.grid tr.sel td{background:var(--panel)}
+.rname{font-weight:600;cursor:pointer;background:none;border:0;color:var(--ink);font:600 15px Inter,sans-serif;padding:8px 2px;text-align:left;min-height:44px;width:100%}
+.rname small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.wells{display:flex;gap:4px;flex-wrap:wrap;cursor:pointer}
+.well{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.well.ov{border-radius:5px}.well.tx{border-radius:3px;border-style:dashed}
+.well.done{background:var(--blue);border-color:var(--blue)}
+.well.flag{background:var(--warn);border-color:var(--warn)}
+.well.drive{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ok)}
+.totals{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 0;font-size:14px;color:var(--muted)}
+.totals b{color:var(--ink);font-size:22px;display:block;line-height:1.1}
+.card{background:var(--panel);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.card h2{margin:0;font-size:24px;line-height:1.15}
+.meta{color:var(--muted);font-size:14px;margin:2px 0 12px}
+.card h3{font-size:14px;color:var(--muted);font-weight:600;margin:16px 0 6px}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px;cursor:pointer}
+.checks input{min-height:0;width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.tabs{display:flex;gap:8px;margin-top:4px}
+.tabs button,.act button{font:600 15px Inter,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:8px 14px;cursor:pointer}
+.tabs button.on{border-color:var(--blue);color:var(--blue);border-width:2.5px}
+.fname{display:flex;gap:8px;align-items:center;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px}
+.fname code{flex:1;font:15px ui-monospace,monospace;overflow-wrap:anywhere}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cbtn{font:600 15px Inter,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:8px 14px;cursor:pointer}
+.act button:disabled{opacity:.45;cursor:not-allowed}
+.act .go{background:var(--blue);border-color:var(--blue);color:#fff}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px}
+.fld{display:flex;justify-content:space-between;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
+.fld .st{font-weight:600}.fld .st.good{color:var(--blue)}.fld .st.flag{color:var(--warn)}.fld .st.drive{color:var(--ok)}
+.fld button{font:12px Inter,sans-serif;border:0;background:none;color:var(--muted);cursor:pointer;padding:4px;min-height:32px}
+.hint{font-size:13.5px;color:var(--muted);margin-top:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px;align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.ex{margin-top:6px}
+.ex svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.ex figure{margin:10px 0 0}.ex img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+.ex figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.sv-t{fill:light-dark(#f4ece4,#2a2622);stroke:light-dark(#b9aea3,#5a524a);stroke-width:1.5}
+.sv-m{fill:light-dark(#e2a3c9,#8a3f6c)}.sv-n{fill:light-dark(#9fbde8,#365a8f)}.sv-v{fill:light-dark(#ffffff,#111316);stroke:light-dark(#b9aea3,#5a524a)}
+.sv-z{fill:none;stroke:#d81b60;stroke-width:3;stroke-dasharray:6 4}
+.sv-l{font:11px Inter,sans-serif;fill:light-dark(#3b4149,#c8ced6)}.sv-zl{font:600 12px Inter,sans-serif;fill:#d81b60}
+.bb{margin-top:clamp(24px,3vw,40px)}.bb h2{font-size:22px;margin:0 0 4px}.bb>p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.bbgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.6vw,36px)}
+@media(max-width:860px){.bbgrid{grid-template-columns:minmax(0,1fr)}}
+.bbt{width:100%;border-collapse:collapse;font-size:14px}.bbt th{text-align:left;color:var(--muted);font-weight:500;padding:6px 8px}.bbt td{padding:6px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.bbt td.n{text-align:right}.bbt tr.sec td{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-top:0;padding-top:14px}
+.strip{width:100%;height:auto;display:block}.bbnote{font-size:13px;color:var(--muted);margin-top:8px}
+.tip{position:fixed;pointer-events:none;background:#1a1a1a;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;display:none;z-index:9}
+.map{margin-top:clamp(24px,3vw,40px)}.map h2{font-size:22px;margin:0 0 4px}.map p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.mapwrap img{display:block;width:100%;height:auto}
+.hot{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:8px;padding:0}.hot:hover,.hot:focus-visible{outline:3px solid #1f77b4;background:rgba(31,119,180,.08)}
+.hot.on{outline:3px solid #1f77b4}.mapfoot{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.mapfoot a{color:inherit}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.status{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Nissl imaging run: female vs male</h1>
+  <p class="sub">One row per region, one column per rat. Pick a region, confirm the landmarks in your 4x view, then capture with the filename shown: one 4x overview, 10x fields that together cover the whole nucleus (overlap them; for STN, both sides), then the 40x fields. Every field you mark is saved, and files that reach Google Drive under that name tick themselves.</p>
+  <div class="setup">
+    <label>Female rat number<input id="ratF" inputmode="numeric" placeholder="e.g. 7"></label>
+    <label>Male rat number<input id="ratM" inputmode="numeric" placeholder="e.g. 12"></label>
+    <label>Cohort<select id="cohort"><option>SP1</option><option>PN</option><option>KAC</option></select></label>
+    <div class="status" id="status">Loading saved progress…</div>
+  </div>
+  <div class="main">
+    <div>
+      <table class="grid"><thead><tr><th>Region</th><th id="hF">Female</th><th id="hM">Male</th></tr></thead><tbody id="rows"></tbody></table>
+      <div class="legend"><span><i class="well ov"></i>4x overview</span><span><i class="well tx"></i>10x whole nucleus</span><span><i class="well"></i>40x field</span><span><i class="well done"></i>captured</span><span><i class="well flag"></i>flagged</span><span><i class="well drive"></i>found in Drive</span></div>
+      <div class="totals" id="totals"></div>
+    </div>
+    <div class="card" id="card"></div>
+  </div>
+  <section class="bb" id="bb">
+    <h2>Brain and behavior: rat 18 vs rat 7</h2>
+    <p>The same two rats, stained tissue next to their SP1 checking test (120 s; time on platform from DeepLabCut, distance from ANY-maze, both from water_maze_results.xlsx). One rat per sex, so this places each rat, it does not test anything.</p>
+    <div class="bbgrid">
+      <div class="card">
+        <table class="bbt"><thead><tr><th></th><th class="n">F, rat 18</th><th class="n">M, rat 7</th></tr></thead><tbody>
+          <tr class="sec"><td colspan="3">Behavior (SP1 checking test, 120 s)</td></tr>
+          <tr><td>Time on the platform</td><td class="n">32.0%</td><td class="n">97.5%</td></tr>
+          <tr><td>Times left the platform</td><td class="n">1</td><td class="n">1</td></tr>
+          <tr><td>Distance swum (cm, ANY-maze)</td><td class="n">1934</td><td class="n">198</td></tr>
+          <tr><td>Stayed the whole test?</td><td class="n">No</td><td class="n">No</td></tr>
+          <tr><td>Rank within own sex (time on platform)</td><td class="n">lowest of 16</td><td class="n">4th lowest of 16</td></tr>
+          <tr class="sec"><td colspan="3">Nissl, per 40x field</td></tr>
+          <tr><td>Striatum cells</td><td class="n">292</td><td class="n">240</td></tr>
+          <tr><td>Striatal CIN candidates</td><td class="n">1.27%</td><td class="n">0.81%</td></tr>
+          <tr><td>GPe cells</td><td class="n">307</td><td class="n">284</td></tr>
+          <tr><td>STN cells</td><td class="n">334</td><td class="n">323</td></tr>
+          <tr><td>STN orientation alignment</td><td class="n">0.23</td><td class="n">0.22</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Where they sit in SP1 (all 32 rats)</h3>
+        <svg class="strip" id="strip" viewBox="0 0 520 250" role="img" aria-label="Percent time on the platform for all 32 SP1 rats by sex, with rats 18 and 7 highlighted"></svg>
+        <div class="bbnote">Each dot is one rat. Rat 18 spent the least time on the platform of any SP1 female: she left once and swam about 1.9 m away from it. Rat 7 left once briefly and spent 97.5% of the test on the platform, like most males. Both follow the cohort split (female median 75%, male median 100%; 4 of 16 females vs 12 of 16 males stayed the whole test). ANY-maze tracked 97.6 to 99.8% of every video, so there are no tracking gaps.</div>
+      </div>
+    </div>
+  </section>
+  <section class="map" id="map">
+    <h2>Circuit map</h2>
+    <p>Every node in the circuit and where to image it. Solid blue nodes are already imaged in rats 18 and 7; dashed nodes show the atlas section to target. Click any node or panel to jump to that region in the tracker.</p>
+    <div class="mapwrap"><img src="circuit_map.jpg" alt="Basal ganglia circuit plate: wiring diagram and one panel per region" loading="lazy"><button type="button" class="hot" data-k="PFC" aria-label="Open PFC in tracker" style="left:10.65%;top:10.45%;width:6.95%;height:7.98%"></button><button type="button" class="hot" data-k="DMS" aria-label="Open DMS in tracker" style="left:10.65%;top:28.57%;width:6.95%;height:7.90%"></button><button type="button" class="hot" data-k="SNc" aria-label="Open SNc in tracker" style="left:20.50%;top:28.57%;width:6.95%;height:7.90%"></button><button type="button" class="hot" data-k="GP" aria-label="Open GP in tracker" style="left:1.35%;top:43.89%;width:6.95%;height:7.98%"></button><button type="button" class="hot" data-k="STN" aria-label="Open STN in tracker" style="left:1.35%;top:62.01%;width:6.95%;height:7.90%"></button><button type="button" class="hot" data-k="EPN" aria-label="Open EPN in tracker" style="left:10.65%;top:62.01%;width:6.95%;height:7.90%"></button><button type="button" class="hot" data-k="SNr" aria-label="Open SNr in tracker" style="left:19.45%;top:62.01%;width:6.95%;height:7.90%"></button><button type="button" class="hot" data-k="Pf" aria-label="Open Pf in tracker" style="left:10.65%;top:80.05%;width:6.95%;height:7.98%"></button><button type="button" class="hot" data-k="PFC" aria-label="Open PFC in tracker" style="left:30.35%;top:17.16%;width:16.25%;height:26.34%"></button><button type="button" class="hot" data-k="DMS" aria-label="Open DMS in tracker" style="left:48.00%;top:17.16%;width:16.25%;height:26.34%"></button><button type="button" class="hot" data-k="GP" aria-label="Open GP in tracker" style="left:65.65%;top:17.16%;width:16.25%;height:26.34%"></button><button type="button" class="hot" data-k="STN" aria-label="Open STN in tracker" style="left:83.30%;top:17.16%;width:16.25%;height:26.34%"></button><button type="button" class="hot" data-k="EPN" aria-label="Open EPN in tracker" style="left:30.35%;top:61.29%;width:16.25%;height:26.50%"></button><button type="button" class="hot" data-k="SNr" aria-label="Open SNr in tracker" style="left:48.00%;top:61.29%;width:16.25%;height:26.50%"></button><button type="button" class="hot" data-k="SNc" aria-label="Open SNc in tracker" style="left:65.65%;top:61.29%;width:16.25%;height:26.50%"></button><button type="button" class="hot" data-k="Pf" aria-label="Open Pf in tracker" style="left:83.30%;top:61.29%;width:16.25%;height:26.50%"></button></div>
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">10x whole-nucleus plan (Nov 25)</h3>
+      <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Same light and camera settings for both rats. Calibrated: 4x 1.84, 10x 0.77, 40x 0.180 &micro;m/px (1600 px wide). Name files <code>rat18_STN_s1_L_1.tif</code> (rat, region, section, side, field).</p>
+      <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.6">
+        <li><b>STN</b>: every section that contains it, both sides.</li>
+        <li><b>GP</b>: one mid-level section, whole nucleus, overlapping fields.</li>
+        <li><b>Striatum</b>: anterior-commissure section, DMS and DLS on one side.</li>
+        <li><b>EPN</b>: the islands inside the internal capsule, caudal to GP.</li>
+        <li><b>Pf</b>: re-image around the fasciculus retroflexus (the old "PF" images are habenula).</li>
+        <li><b>PFC</b>: prelimbic/infralimbic, medial wall, layer V.</li>
+        <li><b>Lateral habenula</b>: bonus. Aversion and negative-reinforcement hub, relevant to the aversive SP1 placement.</li>
+        <li><b>SNc / SNr</b>: later.</li>
+      </ol>
+    </div>
+    <div class="mapfoot"><a href="circuit_map.jpg" target="_blank" rel="noopener">Open full size</a><span>Female = rat 18, male = rat 7. Rat 18 "PF" images look like habenula; re-image Pf around the fasciculus retroflexus.</span></div>
+  </section>
+</div>
+<script>
+{
+const R=[
+ {k:'DMS',t:2,n:'Dorsomedial striatum',b:'+0.5 to +1.0',f:5,land:['Lateral ventricle present, corpus callosum arching over the striatum','Anterior commissure not yet crossed the midline','Striatum shows pencil-like fiber bundles in cross-section'],where:'Dorsal half of striatum, within about 0.5 mm of the ventricle wall. Spread fields apart; avoid the ventricle lining.'},
+ {k:'DLS',t:2,n:'Dorsolateral striatum',b:'same section as DMS',f:5,land:['Same section you used for DMS','External capsule / corpus callosum curving down the lateral edge'],where:'Dorsolateral corner, just inside the external capsule. Larger fiber bundles than DMS.'},
+ {k:'GP',t:3,n:'Globus pallidus (external)',b:'-0.8 to -1.3',f:3,land:['Internal capsule as a pale band medial to the striatum','Pale, fiber-rich zone between striatum and internal capsule','Sparse, large, elongated neurons'],where:'Center of the pale pallidal zone, away from the striatal border.'},
+ {k:'STN',t:4,n:'Subthalamic nucleus',b:'-3.6 to -4.0',f:3,land:['Cerebral peduncle: dense magenta tract at the ventral surface','Lens-shaped, densely packed cell group sitting on top of the peduncle','Zona incerta as a thin cell band dorsal to it'],where:'Middle of the lens, not the edges. Keep the long axis in the same orientation in every image.'},
+ {k:'SNc',t:2,n:'Substantia nigra, compacta (later)',b:'-5.3 to -5.8',f:3,land:['Cerebral peduncle ventral, curving laterally','Thin dark band of large multipolar neurons (SNc) over a paler SNr','VTA medial, near the midline'],where:'Along the SNc band, lateral to VTA. Do not include SNr.'},
+ {k:'EPN',t:2,n:'Entopeduncular nucleus (rodent GPi)',b:'-2.3 to -2.8',f:3,land:['Internal capsule running as a magenta band from dorsolateral to ventromedial','Small islands of large, dark neurons embedded inside the internal capsule','Optic tract at the ventrolateral surface; rostral thalamus and anterior hippocampus present'],where:'Inside the cell islands within the internal capsule, not the capsule fibers or the GP above it.'},
+ {k:'SNr',t:2,n:'Substantia nigra, reticulata (later)',b:'-5.3 to -5.8 (same section as SNc)',f:3,land:['Dark SNc band dorsal to it','Pale, fiber-rich zone with sparse large neurons','Cerebral peduncle directly ventral'],where:'Center of the pale zone between the SNc band and the peduncle. Stay clear of the SNc cells.'},
+ {k:'Pf',t:2,n:'Parafascicular thalamus',b:'-4.0 to -4.3',f:3,land:['Fasciculus retroflexus: a round magenta bundle in medial thalamus','Medium-sized neurons surrounding the bundle'],where:'Cells immediately around the fasciculus retroflexus, one field each side if possible.'},
+ {k:'LHb',t:2,n:'Lateral habenula',b:'-3.0 to -4.0',f:3,land:['Third ventricle at the dorsal midline of the thalamus','Medial habenula: small, densely packed, dark cells right next to the ventricle','Lateral habenula: paler, more spread-out neurons lateral to it; stria medullaris dorsal'],where:'Lateral habenula, not the dark medial habenula. Center the field between the medial habenula and the thalamus lateral to it.'},
+ {k:'PFC',t:2,n:'Prelimbic / infralimbic cortex',b:'+2.7 to +3.2',f:3,land:['Medial wall of the frontal cortex, both hemispheres separate','Forceps minor of corpus callosum visible, no striatum yet','Layer V: large pyramidal cells about a third of the way in from the midline surface'],where:'Layer V of prelimbic, apical dendrites pointing toward the medial surface.'},
+ {k:'SDN',t:0,n:'SDN-POA (positive control)',b:'about -0.8 to -1.3',f:0,land:['Third ventricle at the midline, optic chiasm at the base','A compact, dark cell cluster in the medial preoptic area beside the ventricle'],where:'4x overview only, centered on the cluster. Expected to be larger in the male.'}];
+
+const T=(x,y,t,c)=>'<text x="'+x+'" y="'+y+'" class="'+(c||'sv-l')+'">'+t+'</text>';
+const SV=body=>'<svg viewBox="0 0 320 230" role="img" aria-label="Schematic coronal section">'+body+'</svg>';
+const HEMI='<path class="sv-t" d="M20 12 C120 8 230 30 280 90 C300 130 285 190 230 215 C170 228 90 226 20 222 Z"/>';
+const SCH={
+ DMS:SV(HEMI+'<path class="sv-m" d="M20 52 C110 40 210 52 262 100 L254 112 C205 66 110 56 20 66Z"/>'+'<path class="sv-v" d="M40 70 C52 92 54 120 46 140 C42 120 38 96 36 72Z"/>'+'<ellipse class="sv-n" cx="140" cy="125" rx="92" ry="58" opacity=".55"/>'+'<ellipse class="sv-m" cx="70" cy="168" rx="10" ry="7"/>'+[...Array(14)].map((_,i)=>'<circle class="sv-m" cx="'+(80+((i*37)%120))+'" cy="'+(95+((i*23)%60))+'" r="4"/>').join('')+'<ellipse class="sv-z" cx="78" cy="98" rx="24" ry="20"/>'+T(104,30,'corpus callosum')+T(44,160,'LV')+T(150,182,'striatum (CPu)')+T(84,186,'ac')+T(56,92,'DMS','sv-zl')),
+ DLS:SV(HEMI+'<path class="sv-m" d="M20 52 C110 40 210 52 262 100 L254 112 C205 66 110 56 20 66Z"/>'+'<path class="sv-v" d="M40 70 C52 92 54 120 46 140 C42 120 38 96 36 72Z"/>'+'<ellipse class="sv-n" cx="140" cy="125" rx="92" ry="58" opacity=".55"/>'+'<path class="sv-m" d="M254 112 C246 150 232 172 214 186 L206 180 C222 166 236 146 244 110Z"/>'+'<ellipse class="sv-z" cx="208" cy="98" rx="24" ry="20"/>'+T(104,30,'corpus callosum')+T(232,200,'external capsule')+T(150,182,'striatum')+T(190,95,'DLS','sv-zl')),
+ GP:SV(HEMI+'<ellipse class="sv-n" cx="190" cy="110" rx="62" ry="52" opacity=".55"/>'+'<ellipse class="sv-t" cx="132" cy="128" rx="26" ry="34" style="fill:light-dark(#fbf6f0,#221f1c)"/>'+'<path class="sv-m" d="M100 70 C88 110 92 150 112 186 L102 190 C80 152 76 110 90 68Z"/>'+'<path class="sv-v" d="M20 120 L28 120 L28 196 L20 196Z"/>'+'<ellipse class="sv-m" cx="46" cy="214" rx="26" ry="7"/>'+'<ellipse class="sv-z" cx="132" cy="128" rx="20" ry="26"/>'+T(214,62,'striatum')+T(56,80,'internal capsule')+T(126,170,'GP','sv-zl')+T(32,118,'3V')+T(76,212,'optic chiasm')),
+ SDN:SV(HEMI+'<path class="sv-v" d="M20 110 L30 110 L30 196 L20 196Z"/>'+'<ellipse class="sv-m" cx="48" cy="212" rx="28" ry="8"/>'+'<ellipse class="sv-n" cx="42" cy="168" rx="9" ry="12"/>'+'<ellipse class="sv-z" cx="42" cy="168" rx="18" ry="22"/>'+'<ellipse class="sv-n" cx="190" cy="100" rx="62" ry="50" opacity=".4"/>'+T(34,104,'3V')+T(80,212,'optic chiasm')+T(66,160,'SDN-POA','sv-zl')+T(70,175,'(medial preoptic area)')),
+ STN:SV(HEMI+'<path class="sv-n" d="M30 70 C110 40 200 50 250 90 L240 100 C190 70 110 64 40 84Z" opacity=".45"/>'+'<path class="sv-m" d="M150 200 C190 180 226 160 250 130 L262 140 C238 172 200 196 160 212Z"/>'+'<path class="sv-n" d="M168 178 C196 164 220 146 236 126 C240 134 232 148 214 162 C198 174 182 182 168 186Z"/>'+'<path class="sv-n" d="M150 160 C180 146 210 128 228 110" stroke="light-dark(#9fbde8,#365a8f)" stroke-width="5" fill="none" opacity=".6"/>'+'<path class="sv-v" d="M20 120 L26 120 L26 200 L20 200Z"/>'+'<ellipse class="sv-z" cx="204" cy="158" rx="40" ry="20" transform="rotate(-32 204 158)"/>'+T(120,40,'hippocampus')+T(200,222,'cerebral peduncle')+T(110,150,'zona incerta')+T(196,140,'STN','sv-zl')+T(70,120,'thalamus')),
+ Pf:SV(HEMI+'<path class="sv-n" d="M30 70 C110 40 200 50 250 90 L240 100 C190 70 110 64 40 84Z" opacity=".45"/>'+'<ellipse class="sv-n" cx="100" cy="120" rx="70" ry="44" opacity=".35"/>'+'<circle class="sv-m" cx="66" cy="128" r="9"/>'+'<ellipse class="sv-z" cx="66" cy="128" rx="26" ry="22"/>'+'<path class="sv-m" d="M150 200 C190 180 226 160 250 130 L262 140 C238 172 200 196 160 212Z"/>'+T(120,40,'hippocampus')+T(80,150,'fr (fasciculus retroflexus)')+T(34,104,'Pf','sv-zl')+T(140,100,'thalamus')),
+ SNc:SV(HEMI+'<path class="sv-n" d="M30 60 C110 34 200 44 250 84 L240 94 C190 64 110 56 40 74Z" opacity=".45"/>'+'<path class="sv-m" d="M80 205 C140 196 200 176 240 140 L252 150 C212 190 150 210 86 218Z"/>'+'<path class="sv-n" d="M90 190 C140 182 190 166 226 138 L232 146 C196 174 146 192 94 198Z" opacity=".55"/>'+'<path d="M92 178 C142 170 190 154 222 128" stroke="#1d5fbf" stroke-width="7" fill="none"/>'+'<ellipse class="sv-n" cx="46" cy="176" rx="22" ry="16" opacity=".5"/>'+'<path class="sv-z" d="M110 166 C150 160 190 146 216 122 L230 138 C200 164 156 180 116 186Z"/>'+T(120,32,'hippocampus')+T(150,226,'cerebral peduncle')+T(40,200,'VTA')+T(150,140,'SNc band','sv-zl')+T(176,196,'SNr')),
+ PFC:SV('<path class="sv-t" d="M20 20 C110 14 220 40 270 100 C290 150 260 200 190 214 C120 222 60 220 20 216 Z"/>'+'<path d="M24 30 L24 200" stroke="light-dark(#7b8590,#7b8590)" stroke-width="1.5"/>'+'<ellipse class="sv-m" cx="150" cy="120" rx="34" ry="22"/>'+'<path d="M44 40 L44 190" stroke="#1d5fbf" stroke-width="10" opacity=".35"/>'+'<path class="sv-z" d="M34 60 L58 60 L58 140 L34 140Z"/>'+T(150,154,'forceps minor')+T(64,80,'PL layer V','sv-zl')+T(64,175,'IL')+T(28,24,'midline (medial surface)'))
+};
+const Q={'':'',good:'captured',flag:'flagged'};let EX={};
+let S={rats:{F:'',M:''},cohort:'SP1',fields:{},checks:{}},drive=new Set(),sel=0,sex='F',db=null,doc=null,saveT=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=(sx,r,kind,i)=>sx+'_'+r+'_'+kind+(kind!=='4x'?'_'+String(i).padStart(2,'0'):'');
+const fname=(sx,r,kind,i)=>S.cohort+'_rat'+(S.rats[sx]||'?')+'_'+sx+'_'+r+'_'+kind+(kind!=='4x'?'_'+String(i).padStart(2,'0'):'')+'.tif';
+const slots=r=>[['4x',0],...Array.from({length:r.t||0},(_,i)=>['10x',i+1]),...Array.from({length:r.f},(_,i)=>['40x',i+1])];
+const state=(sx,r,kind,i)=>{const k=key(sx,r,kind,i);if(drive.has(fname(sx,r,kind,i).toLowerCase().replace('.tif','')))return 'drive';return (S.fields[k]||{}).q||''};
+function grid(){
+  $('hF').textContent='Female'+(S.rats.F?' · rat '+S.rats.F:'');$('hM').textContent='Male'+(S.rats.M?' · rat '+S.rats.M:'');
+  $('rows').innerHTML=R.map((r,ri)=>'<tr class="'+(ri===sel?'sel':'')+'"><td><button class="rname" data-r="'+ri+'">'+r.k+'<small>'+r.n+'</small></button></td>'+
+   ['F','M'].map(sx=>'<td><div class="wells" data-r="'+ri+'" data-s="'+sx+'">'+slots(r).map(([kd,i])=>{const st=state(sx,r.k,kd,i);return '<i class="well'+(kd==='4x'?' ov':kd==='10x'?' tx':'')+(st==='good'?' done':st==='flag'?' flag':st==='drive'?' done drive':'')+'"></i>'}).join('')+'</div></td>').join('')+'</tr>').join('');
+  let need=0,have=0,inD=0;R.forEach(r=>['F','M'].forEach(sx=>slots(r).forEach(([kd,i])=>{need++;const s=state(sx,r.k,kd,i);if(s)have++;if(s==='drive')inD++})));
+  $('totals').innerHTML='<div><b>'+have+' / '+need+'</b>images captured</div><div><b>'+inD+'</b>confirmed in Drive</div><div><b>'+Math.round(100*have/need)+'%</b>of the run</div>';
+}
+function nextSlot(sx,r){return slots(r).find(([kd,i])=>!state(sx,r.k,kd,i))}
+let cardKey='';
+function card(force){
+  const r=R[sel],k=sel+'_'+sex;
+  if(force||k!==cardKey){
+    cardKey=k;
+    const cks=r.land.map((t,i)=>{const ck=sex+'_'+r.k+'_'+i;return '<label><input type="checkbox" data-c="'+ck+'"'+(S.checks[ck]?' checked':'')+'><span>'+esc(t)+'</span></label>'}).join('');
+    $('card').innerHTML='<h2>'+r.n+'</h2><div class="meta">Bregma '+r.b+' · verify against the Paxinos &amp; Watson plate</div>'+
+     '<div class="tabs"><button type="button" data-sex="F" class="'+(sex==='F'?'on':'')+'">Female'+(S.rats.F?' rat '+esc(S.rats.F):'')+'</button><button type="button" data-sex="M" class="'+(sex==='M'?'on':'')+'">Male'+(S.rats.M?' rat '+esc(S.rats.M):'')+'</button></div>'+
+     '<h3>1. Confirm in the 4x view before capturing</h3><div class="checks">'+cks+'</div>'+
+     '<h3>2. Where to put the fields</h3><div>'+esc(r.where)+'</div>'+
+     '<h3>3. Next image</h3><div id="dyn"></div>'+
+     '<h3>What to look for</h3><div class="ex" id="exbox"></div>';
+    exbox();
+  }
+  dyn();
+}
+function exbox(){
+  const r=R[sel],box=$('exbox');if(!box)return;
+  const at=(EX._atlas||{})[r.k];
+  box.innerHTML=(at?'<figure style="margin:0"><img src="'+at+'" alt="Atlas section for '+esc(r.n)+'"><figcaption>Real rat atlas section at this level. Blue = target structure, magenta = white matter (same colours your stain gives), dashed = where your fields go. Match your section by the landmarks, not the mm value. Atlas: Waxholm Space atlas of the Sprague Dawley rat brain v4 (Kleven et al. 2023, Nature Methods).</figcaption></figure>':'<div class="hint">Loading atlas section…</div>')+
+   (EX[r.k]||[]).map(e=>'<figure><img src="'+e.src+'" alt="'+esc(e.cap)+'" loading="lazy"><figcaption>'+esc(e.cap)+'</figcaption></figure>').join('')+
+   ((EX[r.k]||[]).length?'':'<div class="hint">No photo from your slides for this region yet; your first good capture becomes the reference.</div>');
+}
+function dyn(){
+  const r=R[sel],other=sex==='F'?'M':'F',nx=nextSlot(sex,r),d=$('dyn');if(!d)return;
+  const allOk=r.land.every((_,i)=>S.checks[sex+'_'+r.k+'_'+i]);
+  d.innerHTML=(nx?'<div class="fname"><code id="fn">'+esc(fname(sex,r.k,nx[0],nx[1]))+'</code><button type="button" id="copy" class="cbtn">Copy name</button></div>'+
+   '<div class="act"><button type="button" class="go" id="mark"'+(allOk?'':' disabled')+'>Captured</button><button type="button" id="flagb"'+(allOk?'':' disabled')+'>Captured, flag it</button></div>'+(allOk?'':'<div class="hint">Tick all landmarks above first so the region is confirmed, not guessed.</div>'):'<div>All '+slots(r).length+' images done for this rat.</div>')+
+   '<div class="fields">'+slots(r).map(([kd,i])=>{const st=state(sex,r.k,kd,i);return '<div class="fld"><span>'+(kd==='4x'?'4x':kd==='10x'?'10x field '+i:'40x field '+i)+'</span><span class="st '+st+'">'+(st==='drive'?'in Drive':Q[st]||'—')+'</span>'+(st&&st!=='drive'?'<button type="button" data-undo="'+key(sex,r.k,kd,i)+'">undo</button>':'')+'</div>'}).join('')+'</div>'+
+   '<div class="hint">Then image the same region on the '+(other==='F'?'female':'male')+' so any drift hits both rats equally.</div>';
+}
+function render(force){grid();card(force)}
+function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{if(!doc)return;try{await doc.set(JSON.parse(JSON.stringify(S)));$('status').textContent='Saved · '+new Date().toLocaleTimeString()}catch(e){$('status').textContent='Could not save just now; your marks stay on screen.'}},400)}
+document.addEventListener('click',async e=>{
+  const hb=e.target.closest('.hot');if(hb){const i=R.findIndex(r=>r.k===hb.dataset.k);if(i>=0){sel=i;render(true);document.querySelectorAll('.hot').forEach(h=>h.classList.toggle('on',h.dataset.k===R[sel].k));$('rows').scrollIntoView({behavior:'smooth',block:'start'})}return}
+  const t=e.target.closest('button,[data-r]')||e.target;
+  const rb=e.target.closest('[data-r]');if(rb&&!e.target.closest('#card')){sel=+rb.dataset.r;if(rb.dataset.s)sex=rb.dataset.s;render();return}
+  if(t.dataset&&t.dataset.sex){sex=t.dataset.sex;render();return}
+  if(t.id==='copy'){try{await navigator.clipboard.writeText($('fn').textContent);t.textContent='Copied'}catch(_){const rg=document.createRange();rg.selectNodeContents($('fn'));getSelection().removeAllRanges();getSelection().addRange(rg);t.textContent='Selected'}return}
+  if((t.id==='mark'||t.id==='flagb')&&!t.disabled){const r=R[sel],nx=nextSlot(sex,r);if(!nx)return;S.fields[key(sex,r.k,nx[0],nx[1])]={q:t.id==='mark'?'good':'flag',t:Date.now()};save();render();return}
+  if(t.dataset&&t.dataset.undo){delete S.fields[t.dataset.undo];save();render()}
+});
+document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c){S.checks[c]=e.target.checked;save();dyn()}});
+['ratF','ratM'].forEach(id=>$(id).addEventListener('input',e=>{S.rats[id==='ratF'?'F':'M']=e.target.value.trim();save();render(true);watchDrive()}));
+$('cohort').addEventListener('change',e=>{S.cohort=e.target.value;save();render(true);watchDrive()});
+render();
+fetch('examples.json').then(r=>r.json()).then(j=>{EX=j;exbox()}).catch(()=>{const b=$('exbox');if(b)b.innerHTML='<div class="hint">Could not load the reference images.</div>'});
+let stopW=null;
+async function watchDrive(){
+  if(typeof claude==='undefined')return;
+  const mcp=await claude.use('mcp');if(!mcp)return;
+  if(stopW){try{stopW()}catch(_){}}
+  const ids=['F','M'].map(s=>S.rats[s]).filter(Boolean);if(!ids.length)return;
+  const q='('+ids.map(id=>"title contains '"+S.cohort+'_rat'+id.replace(/'/g,'')+"_'").join(' or ')+') and trashed = false';
+  stopW=mcp.watchTool('Google Drive','search_files',{query:q,pageSize:100,excludeContentSnippets:true},ev=>{
+    if(ev.type!=='data')return;let p=ev.result&&ev.result.payload;
+    if(typeof p==='string'){try{p=JSON.parse(p)}catch(_){p=null}}
+    const files=(p&&p.files)||[];drive=new Set(files.map(f=>String(f.title||'').toLowerCase().replace(/\.(tif|tiff|jpg|png)$/,'')));
+    $('status').textContent='Drive checked · '+files.length+' matching file'+(files.length===1?'':'s');render();
+  },{refetchInterval:60000});
+}
+(async()=>{
+  const t=setTimeout(()=>{$('status').textContent='Working offline: marks show here but are not saved.'},10000);
+  if(typeof claude==='undefined'){clearTimeout(t);const K='imaging_tracker_v1';
+    try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c){S={rats:Object.assign({F:'',M:''},c.rats||{}),cohort:c.cohort||'SP1',fields:Object.assign({},c.fields||{}),checks:Object.assign({},c.checks||{})};$('ratF').value=S.rats.F||'';$('ratM').value=S.rats.M||'';$('cohort').value=S.cohort||'SP1'}}catch(_){}
+    doc={set:async d=>localStorage.setItem(K,JSON.stringify(d))};
+    $('status').textContent='Saving in this browser (the Drive check works only inside Claude).';render(true);return}
+  db=await claude.use('db');
+  if(!db){clearTimeout(t);$('status').textContent='Working offline: marks show here but are not saved.';return}
+  try{doc=db.doc('runs/main');const snap=await doc.get();clearTimeout(t);
+    const d=snap&&(typeof snap.data==='function'?snap.data():snap);
+    if(d&&typeof d==='object'){const c=JSON.parse(JSON.stringify(d));S={rats:Object.assign({F:'',M:''},c.rats||{}),cohort:c.cohort||'SP1',fields:Object.assign({},c.fields||{}),checks:Object.assign({},c.checks||{})}}
+    $('ratF').value=S.rats.F||'';$('ratM').value=S.rats.M||'';$('cohort').value=S.cohort||'SP1';
+    $('status').textContent='Progress loaded and saving automatically.';render(true);watchDrive();
+  }catch(e){clearTimeout(t);$('status').textContent='Could not load saved progress; starting fresh.'}
+})();
+}
+
+{const P=[[17, "F", 82.8, 2, 719.2, "No"], [18, "F", 32.0, 1, 1933.6, "No"], [19, "F", 61.3, 5, 1961.3, "No"], [20, "F", 73.0, 3, 989.7, "No"], [21, "F", 82.2, 1, 466.4, "No"], [22, "F", 100.0, 0, 233.1, "Yes"], [23, "F", 100.0, 0, 156.7, "Yes"], [24, "F", 58.8, 5, 1917.7, "No"], [25, "F", 100.0, 0, 199.4, "Yes"], [26, "F", 97.9, 1, 214.0, "No"], [27, "F", 62.7, 3, 1296.4, "No"], [28, "F", 46.0, 3, 1680.0, "No"], [29, "F", 60.2, 2, 1294.9, "No"], [30, "F", 100.0, 0, 150.1, "Yes"], [31, "F", 48.8, 2, 1833.9, "No"], [32, "F", 76.2, 2, 805.0, "No"], [1, "M", 99.8, 0, 53.1, "Yes"], [2, "M", 100.0, 0, 13.9, "Yes"], [3, "M", 100.0, 0, 56.9, "Yes"], [4, "M", 92.2, 1, 318.2, "No"], [5, "M", 100.0, 0, 120.7, "Yes"], [6, "M", 100.0, 0, 53.5, "Yes"], [7, "M", 97.5, 1, 198.2, "No"], [8, "M", 100.0, 0, 119.9, "Yes"], [9, "M", 100.0, 0, 54.5, "Yes"], [10, "M", 100.0, 0, 127.5, "Yes"], [11, "M", 100.0, 0, 68.1, "Yes"], [12, "M", 92.1, 1, 482.4, "No"], [13, "M", 93.1, 1, 324.6, "No"], [14, "M", 100.0, 0, 81.2, "Yes"], [15, "M", 100.0, 0, 46.8, "Yes"], [16, "M", 100.0, 0, 0.0, "Yes"]],sv=document.getElementById('strip');if(sv){const W=520,H=250,L=60,Rr=16,T=16,B=36,max=100,y=v=>T+(H-T-B)*(1-v/max),ns='http://www.w3.org/2000/svg';let h='';
+for(let v=0;v<=100;v+=25)h+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e4e4e4" stroke-width="1"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" font-size="12" fill="#777" text-anchor="end">'+v+'</text>';
+h+='<text x="14" y="'+((T+H-B)/2)+'" font-size="12" fill="#777" transform="rotate(-90 14 '+((T+H-B)/2)+')" text-anchor="middle">% time on platform</text>';
+const cx={F:L+(W-Rr-L)*0.3,M:L+(W-Rr-L)*0.72},col={F:'#c2185b',M:'#1f77b4'};
+['F','M'].forEach(sx=>{const g=P.filter(p=>p[1]===sx).map(p=>p[2]).sort((a,b)=>a-b),m=(g[7]+g[8])/2;h+='<line x1="'+(cx[sx]-50)+'" x2="'+(cx[sx]+50)+'" y1="'+y(m)+'" y2="'+y(m)+'" stroke="#444" stroke-width="2"/><text x="'+cx[sx]+'" y="'+(H-12)+'" font-size="13" fill="#333" text-anchor="middle">'+(sx==='F'?'Female':'Male')+' (n=16)</text>'});
+const seen={};let hh='';P.forEach(p=>{const sx=p[1],b=Math.round(p[2]/4);seen[sx+b]=(seen[sx+b]||0)+1;const k=seen[sx+b]-1,off=(k%2?1:-1)*Math.ceil(k/2)*11,hi=p[0]===7||p[0]===18,x=cx[sx]+off,yy=y(p[2]);
+(hi?(v=>hh+=v):(v=>h+=v))('<circle cx="'+x+'" cy="'+yy+'" r="'+(hi?7:5)+'" fill="'+col[sx]+'" fill-opacity="'+(hi?1:.35)+'" stroke="'+(hi?'#111':'#fff')+'" stroke-width="2" data-t="Rat '+p[0]+': '+p[2]+'% on platform, left '+p[3]+'x, swam '+Math.round(p[4])+' cm'+(p[5]==='Yes'?', stayed':'')+'"/>');
+if(hi)hh+='<text x="'+(x+(sx==='F'?-14:30))+'" y="'+(yy+4)+'" font-size="13" font-weight="600" fill="#111" text-anchor="'+(sx==='F'?'end':'start')+'">rat '+p[0]+'</text>'});
+sv.innerHTML=h+hh;const tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
+sv.addEventListener('mousemove',e=>{const c=e.target.closest('circle');if(c){tip.textContent=c.dataset.t;tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px'}else tip.style.display='none'});sv.addEventListener('mouseleave',()=>tip.style.display='none')}}
+</script>
+</body>
+</html>
