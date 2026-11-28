@@ -58,7 +58,7 @@
 <rect x="455" y="102" width="190" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cCortex)"/>
 <text x="464" y="121" fill="#e8e6e1" font-size="14" font-weight="600">Cortex</text>
 <text x="464" y="132" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
-<text x="457" y="148" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r2c004.tif</text>
+<text x="457" y="148" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r2c004.tif</text>
 <rect class="fr" x="455" y="18" width="190" height="118" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 </g>
 <g class="node" data-k="DMS" data-regs="DMS" tabindex="0">
@@ -66,7 +66,7 @@
 <rect x="78" y="266" width="124" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cDMS)"/>
 <text x="87" y="285" fill="#e8e6e1" font-size="14" font-weight="600">DMS</text>
 <text x="87" y="296" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
-<text x="80" y="312" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r3c003.tif</text>
+<text x="80" y="312" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r3c003.tif</text>
 <rect class="fr" x="78" y="196" width="124" height="104" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 <clipPath id="icDMS"><circle cx="167" cy="231" r="28"/></clipPath>
 <circle cx="167" cy="231" r="30.5" fill="#0f1115"/>
@@ -82,7 +82,7 @@
 <rect x="214" y="266" width="124" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cDLS)"/>
 <text x="223" y="285" fill="#e8e6e1" font-size="14" font-weight="600">DLS</text>
 <text x="223" y="296" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
-<text x="216" y="312" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r4c006.tif</text>
+<text x="216" y="312" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r4c006.tif</text>
 <rect class="fr" x="214" y="196" width="124" height="104" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 <clipPath id="icDLS"><circle cx="303" cy="231" r="28"/></clipPath>
 <circle cx="303" cy="231" r="30.5" fill="#0f1115"/>
@@ -98,7 +98,7 @@
 <rect x="350" y="266" width="124" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cCPu)"/>
 <text x="359" y="285" fill="#e8e6e1" font-size="14" font-weight="600">CPu</text>
 <text x="359" y="296" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
-<text x="352" y="312" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r4c002.tif</text>
+<text x="352" y="312" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r4c002.tif</text>
 <rect class="fr" x="350" y="196" width="124" height="104" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 <clipPath id="icCPu"><circle cx="439" cy="231" r="28"/></clipPath>
 <circle cx="439" cy="231" r="30.5" fill="#0f1115"/>
@@ -114,7 +114,7 @@
 <rect x="528" y="272" width="130" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cIC)"/>
 <text x="537" y="291" fill="#e8e6e1" font-size="14" font-weight="600">Internal capsule</text>
 <text x="537" y="302" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
-<text x="530" y="318" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_sp1_dms_4x002.tif</text>
+<text x="530" y="318" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_sp1_dms_4x002.tif</text>
 <rect class="fr" x="528" y="206" width="130" height="100" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 </g>
 <g class="node" data-k="Pf" data-regs="Pf,Thalamus" tabindex="0">
@@ -122,7 +122,7 @@
 <rect x="830" y="258" width="170" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cPf)"/>
 <text x="839" y="277" fill="#e8e6e1" font-size="14" font-weight="600">Pf</text>
 <text x="839" y="288" fill="#9a9ea8" font-size="9.5">rat 30 · 10x</text>
-<text x="832" y="304" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat30_epn_10x_s001.tif</text>
+<text x="832" y="304" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat30_epn_10x_s001.tif</text>
 <rect class="fr" x="830" y="180" width="170" height="112" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 <clipPath id="icPf"><circle cx="965" cy="215" r="28"/></clipPath>
 <circle cx="965" cy="215" r="30.5" fill="#0f1115"/>
@@ -146,7 +146,7 @@
 <rect x="96" y="476" width="170" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cGPe)"/>
 <text x="105" y="495" fill="#e8e6e1" font-size="14" font-weight="600">GPe</text>
 <text x="105" y="506" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
-<text x="98" y="522" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_sp1_gpe_4x001.tif</text>
+<text x="98" y="522" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_sp1_gpe_4x001.tif</text>
 <rect class="fr" x="96" y="398" width="170" height="112" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 <clipPath id="icGPe"><circle cx="231" cy="433" r="28"/></clipPath>
 <circle cx="231" cy="433" r="30.5" fill="#0f1115"/>
@@ -162,7 +162,7 @@
 <rect x="96" y="664" width="170" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cSTN)"/>
 <text x="105" y="683" fill="#e8e6e1" font-size="14" font-weight="600">STN</text>
 <text x="105" y="694" fill="#9a9ea8" font-size="9.5">rat 7 · 4x</text>
-<text x="98" y="710" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">SP!_rat7_STN_4x001.tif</text>
+<text x="98" y="710" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">SP!_rat7_STN_4x001.tif</text>
 <rect class="fr" x="96" y="586" width="170" height="112" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 <clipPath id="icSTN"><circle cx="231" cy="621" r="28"/></clipPath>
 <circle cx="231" cy="621" r="30.5" fill="#0f1115"/>
@@ -178,7 +178,7 @@
 <rect x="430" y="504" width="180" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cEPN)"/>
 <text x="439" y="523" fill="#e8e6e1" font-size="14" font-weight="600">EPN / GPi</text>
 <text x="439" y="534" fill="#9a9ea8" font-size="9.5">rat 7 · 4x</text>
-<text x="432" y="550" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">SP!_rat7_EPN_4x001.tif</text>
+<text x="432" y="550" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">SP!_rat7_EPN_4x001.tif</text>
 <rect class="fr" x="430" y="420" width="180" height="118" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 </g>
 <g class="node empty" data-k="SNr" data-regs="" tabindex="0">
@@ -202,7 +202,7 @@
 <rect x="850" y="630" width="150" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cHb)"/>
 <text x="859" y="649" fill="#e8e6e1" font-size="14" font-weight="600">Habenula</text>
 <text x="859" y="660" fill="#9a9ea8" font-size="9.5">rat 30 · 4x</text>
-<text x="852" y="676" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat30_epn_4x_s001.tif</text>
+<text x="852" y="676" class="fnm" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat30_epn_4x_s001.tif</text>
 <rect class="fr" x="850" y="560" width="150" height="104" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
 </g>
 </svg>

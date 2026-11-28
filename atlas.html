@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Basal ganglia circuit, in Nissl</title>
+<title>Basal ganglia circuit atlas</title>
 <style>
 :root{
   --bg:#0f1115;--panel:#171a21;--line:#2a2f3a;--ink:#e8e6e1;--dim:#9a9ea8;--faint:#5f6470;
@@ -76,6 +76,28 @@ h2 small{color:var(--faint);font-weight:400;margin-left:6px}
 .pickbar button:hover{border-color:var(--acc)}
 #lbUse{background:transparent;border:1px solid var(--acc);color:var(--acc);border-radius:7px;padding:4px 10px;font:12px var(--sans);cursor:pointer;display:none}
 #lbUse.done{background:var(--acc);color:#111}
+.choosebtn{display:block;width:100%;margin:4px 0 14px;background:var(--acc);color:#111;border:none;border-radius:9px;padding:11px 12px;font:600 14px var(--sans);cursor:pointer}
+.choosebtn:hover{filter:brightness(1.08)}
+#ch{position:fixed;inset:0;background:#0b0c10;z-index:60;display:none;grid-template-rows:auto minmax(0,1fr)}
+#ch.open{display:grid}
+#chTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}
+#chTop h3{margin:0;font-size:17px}
+#chTop select,#chTop input{background:#0f1115;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:13px var(--sans)}
+#chBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
+@media(max-width:900px){#chBody{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
+#chGrid{overflow:auto;padding:14px 18px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-content:start}
+#chGrid button{padding:0;border:2px solid var(--line);border-radius:9px;background:#000;cursor:pointer;overflow:hidden;text-align:left;color:var(--ink)}
+#chGrid button:hover{border-color:var(--acc)}#chGrid button.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#chGrid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#chGrid span{display:block;padding:5px 8px;font:11px var(--mono);color:var(--dim);background:var(--panel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chFrame{border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+#chInfo{padding:12px 16px;font-size:13px;color:var(--dim)}#chInfo b{color:var(--ink)}
+#chStage{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#000}
+#chStage canvas{position:absolute;left:0;top:0}
+#chBox{position:absolute;border:2px solid var(--acc);border-radius:10px;box-shadow:0 0 0 9999px rgba(5,6,8,.62);pointer-events:none}
+#chBot{display:flex;gap:8px;padding:12px 16px;align-items:center;flex-wrap:wrap}
+#chBot button,#chTop button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 14px;font:13px var(--sans);cursor:pointer}
+#chBot .go{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
 /* right panel */
 .rhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .rhead h3{margin:0;font-size:17px}
@@ -105,27 +127,11 @@ h2 small{color:var(--faint);font-weight:400;margin-left:6px}
 #lbStrip img{display:block;width:100%}
 #lbStrip .lab{font:10px var(--mono);color:var(--dim);background:var(--panel);padding:1px 0;text-align:center}
 </style>
-<script>
-/* Load the artifact's own image files through fetch() and show them as blob: URLs,
-   so images appear even where the viewer does not serve relative <img> paths directly. */
-(function(){
-  const cache={};
-  const isRel=u=>u&&!/^(data:|blob:|https?:|\/\/)/.test(u);
-  function url(p){ if(!cache[p]) cache[p]=fetch(p).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>URL.createObjectURL(b)).catch(()=>null); return cache[p]; }
-  function fix(el){
-    if(el.tagName==='IMG'){ const u=el.getAttribute('src'); if(isRel(u)&&el.dataset.orig!==u){ el.dataset.orig=u; url(u).then(b=>{ if(b&&el.dataset.orig===u) el.src=b; }); } }
-    else if(el.tagName==='image'){ const u=el.getAttribute('href'); if(isRel(u)&&el.dataset.orig!==u){ el.dataset.orig=u; url(u).then(b=>{ if(b&&el.dataset.orig===u) el.setAttribute('href',b); }); } }
-  }
-  function scan(root){ if(root.nodeType!==1) return; if(root.tagName==='IMG'||root.tagName==='image') fix(root); root.querySelectorAll&&root.querySelectorAll('img,image').forEach(fix); }
-  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='attributes') fix(m.target); else m.addedNodes.forEach(scan); } })
-    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src','href']});
-  document.addEventListener('DOMContentLoaded',()=>scan(document.body));
-})();
-</script>
+
 </head>
 <body>
 <header>
-  <h1>Nissl atlas explorer</h1>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Nissl pilot</a> · Basal ganglia circuit atlas</h1>
   <span class="sub">Every field from the pilot, placed where it came from. Pick a rat, click a region, climb the magnifications.</span>
 </header>
 <nav id="tabs"></nav>
@@ -171,6 +177,17 @@ h2 small{color:var(--faint);font-weight:400;margin-left:6px}
   <aside class="right" id="panel"></aside>
 </main>
 
+<div id="ch">
+  <div id="chTop"><h3 id="chTitle">Choose picture</h3>
+    <select id="chScope"><option value="node">images named for this node</option><option value="all">all images</option></select>
+    <select id="chRat"><option value="">all rats</option></select><select id="chMag"><option value="">all mags</option></select>
+    <input id="chTxt" placeholder="file name"><span class="stat" id="chCount"></span><span style="flex:1"></span>
+    <button id="chClose">Close</button></div>
+  <div id="chBody"><div id="chGrid"></div>
+    <div id="chFrame"><div id="chInfo">Pick an image on the left. Then drag and scroll to frame it inside the gold box (the node's exact shape).</div>
+      <div id="chStage"><canvas id="chCan"></canvas><div id="chBox"></div></div>
+      <div id="chBot"><button id="chFit">Fit</button><button id="chZin">Zoom in</button><button id="chZout">Zoom out</button><span style="flex:1"></span><button class="go" id="chUse" disabled>Use this framing</button></div></div></div>
+</div>
 <div id="lb">
   <div id="lbTop"><b id="lbTitle"></b><span id="lbSub"></span><span class="spacer" style="flex:1"></span>
     <button id="lbUse">Use for this node</button><span>← → step · scroll zoom · esc close</span>
@@ -223,13 +240,20 @@ const fields=(rat,reg)=>CAT.filter(e=>e.rat===rat&&(!reg||e.region===reg));
 const regionsOf=rat=>[...new Set(fields(rat).map(e=>e.region))];
 
 const CIRC={node:null,regs:[],defaults:{}};
-let PICKS={}; try{PICKS=JSON.parse(localStorage.getItem('bgpicks')||'{}')}catch(e){PICKS={}}
-function savePicks(){try{localStorage.setItem('bgpicks',JSON.stringify(PICKS))}catch(e){}}
+let PICKS={}; try{PICKS=JSON.parse(localStorage.getItem('bgpicks2')||'{}')}catch(e){PICKS={}}
+function savePicks(){try{localStorage.setItem('bgpicks2',JSON.stringify(PICKS))}catch(e){}}
 function nodeImg(k){return document.querySelector(`#circ .node[data-k="${k}"] image`);}
-function applyPick(k){const im=nodeImg(k); if(!im)return; const id=PICKS[k]||CIRC.defaults[k]; im.setAttribute('href',`f/${id}_t.jpg`);}
-function currentPick(k){return PICKS[k]||CIRC.defaults[k];}
-function setPick(k,id){PICKS[k]=id; savePicks(); applyPick(k); pickStatus();}
-function pickStatus(){const n=Object.keys(PICKS).length; $('#pickStat').textContent=n?`${n} node picture${n>1?'s':''} chosen by you (saved in this browser).`:'Choosing pictures: click a node, then "Use" on any field.';}
+function applyPick(k){const im=nodeImg(k); if(!im)return; const p=PICKS[k];
+  if(p&&p.data){ im.setAttribute('href',p.data); showFill(k,true); }
+  else if(CIRC.defaults[k]){ im.setAttribute('href',CIRC.defaults[k]); showFill(k,true); }
+  else showFill(k,false);
+  const g=document.querySelector(`#circ .node[data-k="${k}"]`); if(!g) return;
+  const t=g.querySelector('.fnm'); if(p&&t) t.textContent=p.src; }
+function showFill(k,on){ const g=document.querySelector(`#circ .node[data-k="${k}"]`); if(!g) return;
+  /* published svg: filled nodes have an <image>; empty nodes don't, so only filled can switch */ }
+function currentPick(k){return PICKS[k]?PICKS[k].id:null;}
+function setPick(k,id){ openChooser(k,id); }
+function pickStatus(){const n=Object.keys(PICKS).length; $('#pickStat').textContent=n?`${n} node picture${n>1?'s':''} chosen in this browser. Download your picks and send them to Claude to make them permanent.`:'To change a node picture: click the node, then "Choose picture".';}
 let FIG={}, INS={};
 Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('circuit.svg').then(r=>r.text()),fetch('picks.json').then(r=>r.json()).catch(()=>({})),fetch('insets.json').then(r=>r.json()).catch(()=>({}))]).then(([c,svg,pk,ins])=>{
   CAT=c; FIG=pk; INS=ins;
@@ -237,14 +261,20 @@ Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('circuit.svg').then(r
     [...new Set(CAT.map(e=>e.rat))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})).forEach(r=>{ if(!known.has(String(r))) RATS.push({rat:r,stain:String(r).startsWith('PN')?'PN cohort':'—'}); });
     for(let i=RATS.length-1;i>=0;i--) if(!CAT.some(e=>e.rat===RATS[i].rat)) RATS.splice(i,1); } $('#circHost').innerHTML=svg;
   document.querySelectorAll('#circ .node').forEach(g=>{
-    const im=g.querySelector('image'); if(im){const m=im.getAttribute('href').match(/f\/(.+)_t\.jpg/); if(m) CIRC.defaults[g.dataset.k]=m[1];}
+    const im=g.querySelector('image:not([clip-path^="url(#ic"])'); if(im) CIRC.defaults[g.dataset.k]=im.getAttribute('href');
     applyPick(g.dataset.k);
     const go=()=>openNode(g.dataset.k,g.dataset.regs?g.dataset.regs.split(','):[]);
     g.addEventListener('click',go); g.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
   });
   buildTabs(); pickCircuit(); pickStatus();
-  $('#pickReset').onclick=()=>{PICKS={};savePicks();Object.keys(CIRC.defaults).forEach(applyPick);pickStatus();if(CIRC.node)openNode(CIRC.node,CIRC.regs);};
+  $('#pickReset').onclick=()=>{PICKS={};savePicks();document.querySelectorAll('#circ .node').forEach(g=>applyPick(g.dataset.k));pickStatus();if(CIRC.node)openNode(CIRC.node,CIRC.regs);};
+  $('#pickCopy').textContent='Download my picks';
   $('#pickCopy').onclick=()=>{
+    const out={}; for(const k in PICKS){const p=PICKS[k]; out[k]={id:p.id,src:p.src,crop_1280px:p.crop};}
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({made:new Date().toISOString(),picks:out},null,2)],{type:'application/json'}));
+    a.download='circuit_picks.json'; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500);
+  };
+  if(false)$('#pickCopy').onclick=()=>{
     const lines=Object.keys(CIRC.defaults).map(k=>{const id=currentPick(k);const f=CAT.find(e=>e.id===id);return `${k}: ${id}${f?' ('+f.src+')':''}${PICKS[k]?'':' [default]'}`;});
     const txt='BG circuit node pictures\n'+lines.join('\n');
     const done=()=>{$('#pickCopy').textContent='Copied';setTimeout(()=>$('#pickCopy').textContent='Copy my picks',1500);};
@@ -265,25 +295,26 @@ function openNode(k,regs){
   const P=$('#panel'); const info=NODEINFO[k]||[k,''];
   const fs=CAT.filter(e=>regs.includes(e.region));
   const fg=FIG[k];
+  const chooseBtn=()=>{ if(!document.querySelector(`#circ .node[data-k="${k}"] image`)) return; const b=el('button',{class:'choosebtn'},'Choose picture for '+(NODEINFO[k]||[k])[0]); b.onclick=()=>openChooser(k); P.appendChild(b); };
   const insBlock=()=>{ const I=INS[k]; if(!I) return;
     P.appendChild(el('div',{class:'rathead',style:'border-top:none;padding-top:0;margin-top:6px'},`Cell inset<span>${I.src} · ${I.mag}</span>`));
     const w=el('div',{style:'display:flex;gap:12px;align-items:center;margin-top:6px'});
     w.innerHTML=`<img src="f/inset_${k}.jpg" alt="" style="width:132px;height:132px;border-radius:50%;border:2px solid var(--acc);object-fit:cover;flex:none">
       <div style="font-size:13px;color:var(--dim)"><b style="color:var(--ink);font-weight:500">${I.label}</b><br>${I.mag} · circle spans ${I.diam_um} µm · bar ${I.bar_um} µm<br>Cropped from ${I.src}.</div>`;
     P.appendChild(w); };
-  const figBlock=()=>{ insBlock(); if(!fg) return;
+  const figBlock=()=>{ insBlock(); const pp=PICKS[k]; if(pp){ const e=CAT.find(x=>x.id===pp.id); if(e){ P.appendChild(el('div',{class:'rathead',style:'border-top:none;padding-top:0;margin-top:6px'},`Your pick (this browser)<span>${e.src}</span>`)); const g=el('div',{class:'thumbs'}); const b=el('button',{style:'grid-column:1/-1'},`<img src="${pp.data}" alt="" style="aspect-ratio:auto">`); b.onclick=()=>openLB([e],0); g.appendChild(b); P.appendChild(g); return; } } if(!fg) return;
     const f={id:fg.id,rat:fg.rat,region:info[0],mag:fg.mag,src:fg.file};
     P.appendChild(el('div',{class:'rathead',style:'border-top:none;padding-top:0;margin-top:6px'},`Your pick for the figure<span>${fg.file}</span>`));
     const g=el('div',{class:'thumbs'}); const b=el('button',{title:fg.file,style:'grid-column:1/-1'},`<img src="f/${fg.id}.jpg" alt="" style="aspect-ratio:4/3">`);
     b.onclick=()=>openLB([f],0); g.appendChild(b); P.appendChild(g); };
   if(!fs.length){
-    if(fg){ P.innerHTML=`<div class="rhead"><h3>${info[0]}</h3><span class="rat">rat ${fg.rat} · ${fg.mag}</span></div><div class="desc">${info[1]}</div>`; figBlock(); return; }
+    if(fg){ P.innerHTML=`<div class="rhead"><h3>${info[0]}</h3><span class="rat">rat ${fg.rat} · ${fg.mag}</span></div><div class="desc">${info[1]}</div>`; chooseBtn(); figBlock(); return; }
     P.innerHTML=`<div class="rhead"><h3>${info[0]}</h3><span class="rat">not imaged yet</span></div><div class="desc">${info[1]}</div><div class="note">This slot is waiting on tissue. Once these fields are in Drive, the node fills in like the others.</div>`;
     return;
   }
   const d=regs.map(r=>REGION[r]).filter(Boolean)[0]||['',''];
   P.innerHTML=`<div class="rhead"><h3>${info[0]}</h3><span class="rat">${fs.length} field${fs.length>1?'s':''} · ${[...new Set(fs.map(f=>f.rat))].length} rat(s)</span></div><div class="desc">${d[1]}</div>`;
-  figBlock(); if(fg) P.appendChild(el('div',{class:'rathead'},'All fields for this region'));
+  chooseBtn(); figBlock(); if(fg) P.appendChild(el('div',{class:'rathead'},'All fields for this region'));
   const rats=[...new Set(fs.map(f=>f.rat))].sort((a,b)=>(b===18)-(a===18)||(b===7)-(a===7)||String(a).localeCompare(String(b),undefined,{numeric:true}));
   rats.forEach(r=>{
     const fr=fs.filter(f=>f.rat===r);
@@ -296,8 +327,8 @@ function openNode(k,regs){
       fm.forEach(f=>{
         const w=el('div',{class:'tw'+(currentPick(k)===f.id?' pick':'')}); w.dataset.id=f.id;
         const b=el('button',{title:f.src,class:'th'},`<img loading="lazy" src="f/${f.id}_t.jpg" alt="">`);b.onclick=()=>openLB(fr,fr.indexOf(f),k);
-        const u=el('button',{class:'usebtn'},currentPick(k)===f.id?'In use':'Use');
-        u.onclick=e=>{e.stopPropagation();setPick(k,f.id);markPicked(k);};
+        const u=el('button',{class:'usebtn'},currentPick(k)===f.id?'In use':'Frame &amp; use');
+        u.onclick=e=>{e.stopPropagation();openChooser(k,f.id);};
         w.appendChild(b); w.appendChild(u); g.appendChild(w);
       });
       P.appendChild(g);
@@ -344,6 +375,61 @@ function pick(R){
   const first=has?R.pins[0].r:other[0];
   openRegion(first);
 }
+const CH={k:null,list:[],cur:null,img:null,s:1,x:0,y:0,bw:0,bh:0,bx:0,by:0};
+function nodeGeom(k){const im=nodeImg(k); return im?{w:+im.getAttribute('width'),h:+im.getAttribute('height')}:{w:4,h:3};}
+function openChooser(k,preId){
+  CH.k=k; const info=(NODEINFO[k]||[k]); $('#chTitle').textContent='Choose picture: '+info[0];
+  const rats=[...new Set(CAT.map(e=>String(e.rat)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  $('#chRat').innerHTML='<option value="">all rats</option>'+rats.map(r=>`<option>${r}</option>`).join('');
+  $('#chMag').innerHTML='<option value="">all mags</option>'+MAGS.filter(m=>CAT.some(e=>e.mag===m)).map(m=>`<option value="${m}">${magLab(m)}</option>`).join('');
+  $('#chScope').value='node'; $('#ch').classList.add('open'); chDraw();
+  const pre=preId&&CAT.find(e=>e.id===preId); if(pre) chSelect(pre); else { CH.cur=null; $('#chUse').disabled=true; }
+}
+function chList(){
+  const regs=(document.querySelector(`#circ .node[data-k="${CH.k}"]`)||{dataset:{}}).dataset.regs;
+  const R=(regs||'').split(',').filter(Boolean), sc=$('#chScope').value, r=$('#chRat').value, m=$('#chMag').value, q=$('#chTxt').value.toLowerCase();
+  return CAT.filter(e=>(sc==='all'||R.includes(e.region))&&(!r||String(e.rat)===r)&&(!m||e.mag===m)&&(!q||e.src.toLowerCase().includes(q)));
+}
+function chDraw(){
+  const L=chList(); CH.list=L; $('#chCount').textContent=L.length+' images';
+  const G=$('#chGrid'); G.innerHTML='';
+  if(!L.length){G.innerHTML='<div class="empty">No images named for this node. Switch the first menu to "all images".</div>';return;}
+  L.forEach(e=>{const b=el('button',{title:e.src},`<img loading="lazy" src="f/${e.id}_t.jpg" alt=""><span>rat ${e.rat} · ${magLab(e.mag)} · ${e.src}</span>`); b.dataset.id=e.id; if(CH.cur&&CH.cur.id===e.id) b.classList.add('sel'); b.onclick=()=>chSelect(e); G.appendChild(b);});
+}
+['chScope','chRat','chMag'].forEach(i=>$('#'+i).onchange=chDraw); $('#chTxt').oninput=chDraw;
+$('#chClose').onclick=()=>$('#ch').classList.remove('open');
+function chSelect(e){
+  CH.cur=e; document.querySelectorAll('#chGrid button').forEach(b=>b.classList.toggle('sel',b.dataset.id===e.id));
+  $('#chInfo').innerHTML=`<b>${e.src}</b> · rat ${e.rat} · ${magLab(e.mag)} · ${e.region}. Drag and scroll to frame it.`;
+  const img=new Image(); img.onload=()=>{CH.img=img; chLayout(true); $('#chUse').disabled=false;}; img.src=`f/${e.id}.jpg`;
+}
+function chLayout(reset){
+  const st=$('#chStage'), W=st.clientWidth, H=st.clientHeight, cv=$('#chCan'), d=devicePixelRatio||1;
+  cv.width=W*d; cv.height=H*d; cv.style.width=W+'px'; cv.style.height=H+'px';
+  const g=nodeGeom(CH.k), ar=g.w/g.h; let bw=Math.min(W*.86,H*.86*ar), bh=bw/ar; CH.bw=bw; CH.bh=bh; CH.bx=(W-bw)/2; CH.by=(H-bh)/2;
+  const b=$('#chBox'); b.style.left=CH.bx+'px'; b.style.top=CH.by+'px'; b.style.width=bw+'px'; b.style.height=bh+'px';
+  if(reset&&CH.img){const I=CH.img; CH.s=Math.max(bw/I.width,bh/I.height); CH.x=CH.bx+(bw-I.width*CH.s)/2; CH.y=CH.by+(bh-I.height*CH.s)/2;}
+  chPaint();
+}
+function chPaint(){
+  if(!CH.img) return; const I=CH.img, minS=Math.max(CH.bw/I.width,CH.bh/I.height); if(CH.s<minS) CH.s=minS; if(CH.s>minS*8) CH.s=minS*8;
+  CH.x=Math.min(CH.bx,Math.max(CH.bx+CH.bw-I.width*CH.s,CH.x)); CH.y=Math.min(CH.by,Math.max(CH.by+CH.bh-I.height*CH.s,CH.y));
+  const cv=$('#chCan'), c=cv.getContext('2d'), d=devicePixelRatio||1; c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,cv.width,cv.height); c.imageSmoothingQuality='high';
+  c.drawImage(I,CH.x,CH.y,I.width*CH.s,I.height*CH.s);
+}
+function chZoom(f,cx,cy){const st=$('#chStage'); if(cx==null){cx=st.clientWidth/2;cy=st.clientHeight/2;} const ns=CH.s*f, r=ns/CH.s; CH.x=cx-(cx-CH.x)*r; CH.y=cy-(cy-CH.y)*r; CH.s=ns; chPaint();}
+panZoom($('#chStage'),{wheel:(f,x,y)=>chZoom(f,x,y),pan:(dx,dy)=>{CH.x+=dx;CH.y+=dy;chPaint();},dbl:(x,y)=>chZoom(1.6,x,y)});
+$('#chFit').onclick=()=>chLayout(true); $('#chZin').onclick=()=>chZoom(1.4); $('#chZout').onclick=()=>chZoom(1/1.4);
+window.addEventListener('resize',()=>{if($('#ch').classList.contains('open'))chLayout(true);});
+$('#chUse').onclick=()=>{
+  const I=CH.img, e=CH.cur; if(!I||!e) return;
+  const sx=(CH.bx-CH.x)/CH.s, sy=(CH.by-CH.y)/CH.s, sw=CH.bw/CH.s, sh=CH.bh/CH.s, g=nodeGeom(CH.k);
+  const o=document.createElement('canvas'); o.width=Math.round(g.w*5); o.height=Math.round(g.h*5);
+  const c=o.getContext('2d'); c.imageSmoothingQuality='high'; c.drawImage(I,sx,sy,sw,sh,0,0,o.width,o.height);
+  PICKS[CH.k]={id:e.id,src:e.src,crop:[sx,sy,sw,sh].map(v=>Math.round(v)),data:o.toDataURL('image/jpeg',.88)};
+  savePicks(); applyPick(CH.k); pickStatus(); $('#ch').classList.remove('open'); openNode(CH.k,(document.querySelector(`#circ .node[data-k="${CH.k}"]`).dataset.regs||'').split(',').filter(Boolean));
+};
+document.addEventListener('keydown',ev=>{ if(ev.key==='Escape'&&$('#ch').classList.contains('open')) $('#ch').classList.remove('open'); });
 const ALL={};
 function pickAll(){
   cur=null; RATS.forEach(x=>x.btn.classList.remove('on')); CIRC.btn.classList.remove('on'); ALL.btn.classList.add('on');
@@ -516,7 +602,7 @@ function lbApply(){
 function lbZoom(f,cx,cy){const ns=Math.min(10,Math.max(1,L.s*f)),r=ns/L.s;L.x=cx-(cx-L.x)*r;L.y=cy-(cy-L.y)*r;L.s=ns;lbApply();}
 panZoom($('#lbWrap'),{wheel:lbZoom,pan:(dx,dy)=>{L.x+=dx;L.y+=dy;lbApply();},dbl:(x,y)=>lbZoom(2,x,y)});
 $('#lbClose').onclick=closeLB;
-$('#lbUse').onclick=()=>{if(!L.node)return;setPick(L.node,L.list[L.i].id);markPicked(L.node);show();};
+$('#lbUse').onclick=()=>{if(!L.node)return;closeLB();openChooser(L.node,L.list[L.i].id);};
 document.addEventListener('keydown',e=>{
   if(!$('#lb').classList.contains('open'))return;
   if(e.key==='Escape')closeLB();
