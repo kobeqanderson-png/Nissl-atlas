@@ -1,0 +1,62 @@
+{
+ "Cortex": {
+  "file": "rat18_4x_r2c004.tif",
+  "rat": 18,
+  "mag": "4x",
+  "id": "pick_Cortex_full"
+ },
+ "DMS": {
+  "file": "rat18_4x_r3c003.tif",
+  "rat": 18,
+  "mag": "4x",
+  "id": "pick_DMS_full"
+ },
+ "DLS": {
+  "file": "rat18_4x_r4c006.tif",
+  "rat": 18,
+  "mag": "4x",
+  "id": "pick_DLS_full"
+ },
+ "CPu": {
+  "file": "rat18_4x_r4c002.tif",
+  "rat": 18,
+  "mag": "4x",
+  "id": "pick_CPu_full"
+ },
+ "IC": {
+  "file": "rat18_sp1_dms_4x002.tif",
+  "rat": 18,
+  "mag": "4x",
+  "id": "pick_IC_full"
+ },
+ "Pf": {
+  "file": "rat30_epn_10x_s001.tif",
+  "rat": 30,
+  "mag": "10x",
+  "id": "pick_Pf_full"
+ },
+ "GPe": {
+  "file": "rat18_sp1_gpe_4x001.tif",
+  "rat": 18,
+  "mag": "4x",
+  "id": "pick_GPe_full"
+ },
+ "EPN": {
+  "file": "SP!_rat7_EPN_4x001.tif",
+  "rat": 7,
+  "mag": "4x",
+  "id": "pick_EPN_full"
+ },
+ "STN": {
+  "file": "SP!_rat7_STN_4x001.tif",
+  "rat": 7,
+  "mag": "4x",
+  "id": "pick_STN_full"
+ },
+ "Hb": {
+  "file": "rat30_epn_4x_s001.tif",
+  "rat": 30,
+  "mag": "4x",
+  "id": "pick_Hb_full"
+ }
+}

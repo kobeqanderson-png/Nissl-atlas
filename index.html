@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basal ganglia circuit, in Nissl</title>
+<style>
+:root{
+  --bg:#0f1115;--panel:#171a21;--line:#2a2f3a;--ink:#e8e6e1;--dim:#9a9ea8;--faint:#5f6470;
+  --acc:#e9b44c;--blue:#7fa7ff;--mag:#d98ad9;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+header{display:flex;align-items:baseline;gap:18px;padding:18px 22px 10px;flex-wrap:wrap}
+h1{font-size:19px;margin:0;font-weight:600;letter-spacing:.01em}
+.sub{color:var(--dim);font-size:13px}
+nav{display:flex;gap:6px;padding:0 22px 12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav button{background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:inherit;cursor:pointer;display:flex;gap:7px;align-items:center}
+nav button .sw{width:9px;height:9px;border-radius:50%}
+nav button.on{color:var(--ink);border-color:var(--acc);background:#231f15}
+nav button small{color:var(--faint);font-family:var(--mono);font-size:11px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:0;min-height:calc(100vh - 110px)}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+.left{padding:16px 22px 30px;min-width:0}
+.right{border-left:1px solid var(--line);background:var(--panel);padding:16px 18px 30px;min-width:0}
+@media (max-width:1000px){.right{border-left:none;border-top:1px solid var(--line)}}
+.bar select,.bar input{background:#0f1115;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:13px var(--sans)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:none;color:var(--dim);padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:#262b36;color:var(--ink)}
+.icon{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:32px;height:30px;cursor:pointer;font:16px var(--mono)}
+.spacer{flex:1}
+.stat{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.stat b{color:var(--ink);font-weight:500}
+#viewer{position:relative;width:100%;aspect-ratio:var(--ar,1.9);background:#0a0b0e;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:grab;touch-action:none}
+#viewer.drag{cursor:grabbing}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#stage img{position:absolute;left:0;top:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none;transition:opacity .25s}
+.pin{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.pin i{display:block;width:16px;height:16px;border-radius:50%;border:2px solid var(--acc);background:rgba(233,180,76,.25);box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+.pin span{background:rgba(10,11,14,.82);color:var(--ink);padding:2px 7px;border-radius:5px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.pin.on i{background:var(--acc)}
+.pin:hover span{border-color:var(--acc)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--faint);pointer-events:none;font-family:var(--mono)}
+.legend{font-size:12.5px;color:var(--dim);margin:10px 2px 0;max-width:900px}
+h2{font-size:14px;margin:26px 0 10px;font-weight:600;color:var(--ink);letter-spacing:.02em}
+h2 small{color:var(--faint);font-weight:400;margin-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:inherit;font:inherit}
+.card:hover,.card.on{border-color:var(--acc)}
+.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
+.card div{padding:8px 10px}
+.card b{display:block;font-size:13.5px}
+.card em{font-style:normal;color:var(--faint);font-family:var(--mono);font-size:11px}
+.empty{color:var(--faint);font-size:13px;padding:6px 0}
+#circBlock svg{width:100%;height:auto;display:block}
+#circBlock .node{cursor:pointer}
+#circBlock .node .fr{stroke-opacity:.55;transition:stroke-opacity .15s,stroke-width .15s}
+#circBlock .node:hover .fr,#circBlock .node.on .fr{stroke-opacity:1;stroke-width:3}
+#circBlock .node.empty:hover rect,#circBlock .node.empty.on rect{stroke:#e9b44c}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:8px 2px 0}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.rathead{margin:18px 0 0;font-size:12.5px;color:var(--ink);font-weight:600;border-top:1px solid var(--line);padding-top:10px}
+.rathead span{color:var(--faint);font-weight:400;font-family:var(--mono);font-size:11px;margin-left:6px}
+.thumbs .tw{position:relative}
+.thumbs .tw.pick button.th{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.thumbs .usebtn{position:absolute;right:3px;bottom:3px;background:rgba(10,11,14,.85);color:var(--ink);border:1px solid var(--line);border-radius:5px;font:10.5px var(--sans);padding:2px 6px;cursor:pointer}
+.thumbs .usebtn:hover{border-color:var(--acc);color:var(--acc)}
+.thumbs .tw.pick .usebtn{background:var(--acc);color:#111;border-color:var(--acc)}
+.pickbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--dim)}
+.pickbar button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:5px 10px;font:inherit;cursor:pointer}
+.pickbar button:hover{border-color:var(--acc)}
+#lbUse{background:transparent;border:1px solid var(--acc);color:var(--acc);border-radius:7px;padding:4px 10px;font:12px var(--sans);cursor:pointer;display:none}
+#lbUse.done{background:var(--acc);color:#111}
+/* right panel */
+.rhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rhead h3{margin:0;font-size:17px}
+.rhead .rat{font-family:var(--mono);color:var(--dim);font-size:12px}
+.desc{color:var(--dim);font-size:13px;margin:6px 0 12px}
+.rung{margin:14px 0 4px;display:flex;align-items:baseline;gap:8px}
+.rung b{font-family:var(--mono);color:var(--acc);font-size:13px;min-width:56px}
+.rung span{color:var(--faint);font-size:11.5px;font-family:var(--mono)}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.thumbs button{padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000;cursor:pointer}
+.thumbs button:hover{border-color:var(--acc)}
+.thumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.miss{color:var(--faint);font-size:12px;font-style:italic}
+.note{font-size:12px;color:var(--faint);margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(5,6,8,.94);display:none;z-index:50;flex-direction:column}
+#lb.open{display:flex}
+#lbTop{display:flex;align-items:center;gap:12px;padding:12px 18px;color:var(--dim);font-size:13px}
+#lbTop b{color:var(--ink)}
+#lbWrap{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#lbImg{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+#scale{position:absolute;right:22px;bottom:20px;color:#fff;font:12px var(--mono);text-align:center;text-shadow:0 1px 2px #000;pointer-events:none}
+#scale div{height:4px;background:#fff;margin-bottom:4px;box-shadow:0 1px 2px #000}
+#lbStrip{display:flex;gap:6px;padding:10px 18px 14px;overflow-x:auto}
+#lbStrip button{flex:0 0 auto;width:84px;padding:0;border:2px solid transparent;border-radius:5px;overflow:hidden;background:#000;cursor:pointer}
+#lbStrip button.on{border-color:var(--acc)}
+#lbStrip img{display:block;width:100%}
+#lbStrip .lab{font:10px var(--mono);color:var(--dim);background:var(--panel);padding:1px 0;text-align:center}
+</style>
+<script>
+/* Load the artifact's own image files through fetch() and show them as blob: URLs,
+   so images appear even where the viewer does not serve relative <img> paths directly. */
+(function(){
+  const cache={};
+  const isRel=u=>u&&!/^(data:|blob:|https?:|\/\/)/.test(u);
+  function url(p){ if(!cache[p]) cache[p]=fetch(p).then(r=>{if(!r.ok)throw 0;return r.blob();}).then(b=>URL.createObjectURL(b)).catch(()=>null); return cache[p]; }
+  function fix(el){
+    if(el.tagName==='IMG'){ const u=el.getAttribute('src'); if(isRel(u)&&el.dataset.orig!==u){ el.dataset.orig=u; url(u).then(b=>{ if(b&&el.dataset.orig===u) el.src=b; }); } }
+    else if(el.tagName==='image'){ const u=el.getAttribute('href'); if(isRel(u)&&el.dataset.orig!==u){ el.dataset.orig=u; url(u).then(b=>{ if(b&&el.dataset.orig===u) el.setAttribute('href',b); }); } }
+  }
+  function scan(root){ if(root.nodeType!==1) return; if(root.tagName==='IMG'||root.tagName==='image') fix(root); root.querySelectorAll&&root.querySelectorAll('img,image').forEach(fix); }
+  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='attributes') fix(m.target); else m.addedNodes.forEach(scan); } })
+    .observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src','href']});
+  document.addEventListener('DOMContentLoaded',()=>scan(document.body));
+})();
+</script>
+</head>
+<body>
+<header>
+  <h1>Nissl atlas explorer</h1>
+  <span class="sub">Every field from the pilot, placed where it came from. Pick a rat, click a region, climb the magnifications.</span>
+</header>
+<nav id="tabs"></nav>
+<main>
+  <section class="left">
+    <div id="circBlock" style="display:none">
+      <div id="circHost"></div>
+      <div class="key">
+        <span><i style="background:#5ec27a"></i>direct</span>
+        <span><i style="background:#e0645a"></i>indirect</span>
+        <span><i style="background:#b48ce0"></i>hyperdirect</span>
+        <span><i style="background:#4fc3c3"></i>thalamostriatal</span>
+        <span><i style="background:repeating-linear-gradient(90deg,#e9b44c 0 6px,transparent 6px 10px)"></i>dopamine</span>
+        <span>arrowhead = excitatory · flat bar = inhibitory · dashed box = node not imaged yet</span>
+      </div>
+      <div class="pickbar"><span id="pickStat">Choosing pictures: click a node, then "Use" on any field.</span><span style="flex:1"></span><button id="pickCopy">Copy my picks</button><button id="pickReset">Reset to defaults</button></div>
+      <p class="legend">The cortico–basal ganglia–thalamic loop, with each node filled from your own Nissl tissue (thumbnails are rat 18's circuit-map set where it exists). Node pictures are your picks from the circuit builder; circles are cell-scale insets at 40x or 100x, each with its own scale bar. Click any node to see your pick full size, plus every field you took there, for every rat, as a 4x → 10x → 40x → 100x ladder. Wiring is the textbook rodent circuit, not traced from these sections.</p>
+    </div>
+    <div id="allBlock" style="display:none"></div>
+    <div id="secBlock">
+      <div class="bar">
+        <div class="seg" id="layers">
+          <button data-l="tissue" class="on">Tissue</button>
+          <button data-l="cells">Every nucleus</button>
+          <button data-l="regions">Self-sorted regions</button>
+        </div>
+        <button class="icon" id="zin" title="Zoom in">+</button>
+        <button class="icon" id="zout" title="Zoom out">−</button>
+        <button class="icon" id="zreset" title="Reset view">⟲</button>
+        <span class="spacer"></span>
+        <span class="stat" id="secStat"></span>
+      </div>
+      <div id="viewer">
+        <div id="stage"></div>
+        <div class="hint">scroll / pinch to zoom · drag to pan · click a pin</div>
+      </div>
+      <p class="legend" id="legend"></p>
+    </div>
+    <div id="noSec" class="legend" style="display:none"></div>
+    <h2 id="otherH">Other levels <small>fields taken at sections not stitched</small></h2>
+    <div class="cards" id="cards"></div>
+  </section>
+  <aside class="right" id="panel"></aside>
+</main>
+
+<div id="lb">
+  <div id="lbTop"><b id="lbTitle"></b><span id="lbSub"></span><span class="spacer" style="flex:1"></span>
+    <button id="lbUse">Use for this node</button><span>← → step · scroll zoom · esc close</span>
+    <button class="icon" id="lbClose">×</button></div>
+  <div id="lbWrap"><img id="lbImg" alt=""><div id="scale"><div></div><span></span></div></div>
+  <div id="lbStrip"></div>
+</div>
+
+<script>
+const UM_PX={'4x':0.9525,'10x':0.381,'40x':0.0952,'100x':0.0381};
+const MAGS=['4x','10x','40x','40–100x','100x','?'];
+const magLab=m=>m==='?'?'mag not in file name':m;
+const SRC_W=1600, WEB_W=960;
+const REGION={
+  DLS:['Dorsolateral striatum','Sensorimotor striatum under the corpus callosum; habit / stimulus-response circuitry.'],
+  DMS:['Dorsomedial striatum','Associative striatum beside the lateral ventricle; goal-directed, flexible action.'],
+  CPu:['Caudate-putamen','Dorsal striatum as a whole. Pale fibre bundles (pencils of Wilson) run through it; nuclei pack between them.'],
+  GPe:['Globus pallidus, external','First relay of the indirect pathway; large, sparse neurons in a fibre-rich field.'],
+  GPi:['Globus pallidus, internal','Output nucleus of the basal ganglia (primate GPi; rodent homologue is the EPN).'],
+  EPN:['Entopeduncular nucleus','Rodent equivalent of GPi; small cell island embedded in the internal capsule.'],
+  STN:['Subthalamic nucleus','Dense, lens-shaped glutamatergic nucleus above the cerebral peduncle; hyperdirect-pathway hub.'],
+  Thalamus:['Thalamus','Relay nuclei; fields taken at 100x for cell morphology.'],
+  Habenula:['Habenula','Epithalamic nucleus on the dorsal thalamus; dense small cells. Lateral habenula receives EPN output in rodents.'],
+  Pf:['Parafascicular nucleus','Intralaminar thalamus around the fasciculus retroflexus; main source of thalamostriatal input, especially onto cholinergic interneurons.'],
+  IC:['Internal capsule','Fibre tract carrying cortical and pallidal axons; EPN sits embedded in it.']
+};
+const RATS=[
+  {rat:12,stain:'blue',sec:{w:1800,h:952,n:96285,area:30.4,tiles:41,sym:0.313},
+   pins:[{r:'CPu',x:.30,y:.56}],
+   note:'Whole coronal section at striatal / septal level, stitched from 41 tiles. Not flipped.'},
+  {rat:18,stain:'magenta',sec:{w:1800,h:1272,n:115782,area:29.6,tiles:49,sym:0.391},
+   pins:[{r:'DLS',x:.235,y:.42},{r:'DMS',x:.345,y:.46},{r:'CPu',x:.28,y:.56}],
+   note:'Whole coronal section at striatal / septal level, stitched from 49 tiles. Mounted upside down; flipped here so dorsal is up.'},
+  {rat:7,stain:'magenta'},{rat:30,stain:'blue'},{rat:8,stain:'—'},{rat:29,stain:'—'}
+];
+const SEC_REGIONS=new Set(['DLS','DMS','CPu']);
+const NODEINFO={
+  Cortex:['Cortex','Source of the corticostriatal and hyperdirect (cortex → STN) projections. In Nissl: clear layers, large layer-5 pyramidal neurons. Bregma about +3.2 to +1.0.'],
+  VAVL:['VA / VL motor thalamus','Receives inhibitory EPN/SNr output and relays to motor cortex, closing the loop. In Nissl: evenly spaced medium relay neurons. Bregma about −1.8 to −3.0.'],
+  SNr:['Substantia nigra, pars reticulata','Second basal ganglia output nucleus (with EPN). In Nissl: sparse large neurons in a pale, fibre-rich zone ventral to SNc. Bregma about −4.8 to −6.0.'],
+  SNc:['Substantia nigra, pars compacta','Dopamine neurons projecting to striatum. In Nissl: a dense, dark band of large cells dorsal to SNr. Same sections as SNr, so one trip covers both.'],
+  DMS:['Dorsomedial striatum',''],DLS:['Dorsolateral striatum',''],CPu:['Caudate-putamen',''],IC:['Internal capsule',''],
+  Pf:['Thalamus: Pf',''],GPe:['GPe',''],STN:['STN',''],EPN:['EPN / GPi',''],Hb:['Habenula','']
+};
+let CAT=[], cur=null, layer='tissue', sel=null;
+
+const $=s=>document.querySelector(s);
+const el=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(h)e.innerHTML=h;return e;};
+const fields=(rat,reg)=>CAT.filter(e=>e.rat===rat&&(!reg||e.region===reg));
+const regionsOf=rat=>[...new Set(fields(rat).map(e=>e.region))];
+
+const CIRC={node:null,regs:[],defaults:{}};
+let PICKS={}; try{PICKS=JSON.parse(localStorage.getItem('bgpicks')||'{}')}catch(e){PICKS={}}
+function savePicks(){try{localStorage.setItem('bgpicks',JSON.stringify(PICKS))}catch(e){}}
+function nodeImg(k){return document.querySelector(`#circ .node[data-k="${k}"] image`);}
+function applyPick(k){const im=nodeImg(k); if(!im)return; const id=PICKS[k]||CIRC.defaults[k]; im.setAttribute('href',`f/${id}_t.jpg`);}
+function currentPick(k){return PICKS[k]||CIRC.defaults[k];}
+function setPick(k,id){PICKS[k]=id; savePicks(); applyPick(k); pickStatus();}
+function pickStatus(){const n=Object.keys(PICKS).length; $('#pickStat').textContent=n?`${n} node picture${n>1?'s':''} chosen by you (saved in this browser).`:'Choosing pictures: click a node, then "Use" on any field.';}
+let FIG={}, INS={};
+Promise.all([fetch('catalog.json').then(r=>r.json()),fetch('circuit.svg').then(r=>r.text()),fetch('picks.json').then(r=>r.json()).catch(()=>({})),fetch('insets.json').then(r=>r.json()).catch(()=>({}))]).then(([c,svg,pk,ins])=>{
+  CAT=c; FIG=pk; INS=ins;
+  { const known=new Set(RATS.map(r=>String(r.rat)));
+    [...new Set(CAT.map(e=>e.rat))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true})).forEach(r=>{ if(!known.has(String(r))) RATS.push({rat:r,stain:String(r).startsWith('PN')?'PN cohort':'—'}); });
+    for(let i=RATS.length-1;i>=0;i--) if(!CAT.some(e=>e.rat===RATS[i].rat)) RATS.splice(i,1); } $('#circHost').innerHTML=svg;
+  document.querySelectorAll('#circ .node').forEach(g=>{
+    const im=g.querySelector('image'); if(im){const m=im.getAttribute('href').match(/f\/(.+)_t\.jpg/); if(m) CIRC.defaults[g.dataset.k]=m[1];}
+    applyPick(g.dataset.k);
+    const go=()=>openNode(g.dataset.k,g.dataset.regs?g.dataset.regs.split(','):[]);
+    g.addEventListener('click',go); g.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  });
+  buildTabs(); pickCircuit(); pickStatus();
+  $('#pickReset').onclick=()=>{PICKS={};savePicks();Object.keys(CIRC.defaults).forEach(applyPick);pickStatus();if(CIRC.node)openNode(CIRC.node,CIRC.regs);};
+  $('#pickCopy').onclick=()=>{
+    const lines=Object.keys(CIRC.defaults).map(k=>{const id=currentPick(k);const f=CAT.find(e=>e.id===id);return `${k}: ${id}${f?' ('+f.src+')':''}${PICKS[k]?'':' [default]'}`;});
+    const txt='BG circuit node pictures\n'+lines.join('\n');
+    const done=()=>{$('#pickCopy').textContent='Copied';setTimeout(()=>$('#pickCopy').textContent='Copy my picks',1500);};
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,()=>prompt('Copy this:',txt)); else prompt('Copy this:',txt);
+  };
+});
+function markPicked(k){document.querySelectorAll('#panel .tw').forEach(w=>{const on=w.dataset.id===currentPick(k);w.classList.toggle('pick',on);w.querySelector('.usebtn').textContent=on?'In use':'Use';});}
+function pickCircuit(){
+  ALL.btn&&ALL.btn.classList.remove('on'); $('#allBlock').style.display='none';
+  cur=null; CIRC.btn.classList.add('on'); RATS.forEach(x=>x.btn.classList.remove('on'));
+  $('#circBlock').style.display=''; $('#secBlock').style.display='none'; $('#noSec').style.display='none';
+  $('#otherH').style.display='none'; $('#cards').style.display='none';
+  openNode('STN',['STN']);
+}
+function openNode(k,regs){
+  CIRC.node=k; CIRC.regs=regs;
+  document.querySelectorAll('#circ .node').forEach(g=>g.classList.toggle('on',g.dataset.k===k));
+  const P=$('#panel'); const info=NODEINFO[k]||[k,''];
+  const fs=CAT.filter(e=>regs.includes(e.region));
+  const fg=FIG[k];
+  const insBlock=()=>{ const I=INS[k]; if(!I) return;
+    P.appendChild(el('div',{class:'rathead',style:'border-top:none;padding-top:0;margin-top:6px'},`Cell inset<span>${I.src} · ${I.mag}</span>`));
+    const w=el('div',{style:'display:flex;gap:12px;align-items:center;margin-top:6px'});
+    w.innerHTML=`<img src="f/inset_${k}.jpg" alt="" style="width:132px;height:132px;border-radius:50%;border:2px solid var(--acc);object-fit:cover;flex:none">
+      <div style="font-size:13px;color:var(--dim)"><b style="color:var(--ink);font-weight:500">${I.label}</b><br>${I.mag} · circle spans ${I.diam_um} µm · bar ${I.bar_um} µm<br>Cropped from ${I.src}.</div>`;
+    P.appendChild(w); };
+  const figBlock=()=>{ insBlock(); if(!fg) return;
+    const f={id:fg.id,rat:fg.rat,region:info[0],mag:fg.mag,src:fg.file};
+    P.appendChild(el('div',{class:'rathead',style:'border-top:none;padding-top:0;margin-top:6px'},`Your pick for the figure<span>${fg.file}</span>`));
+    const g=el('div',{class:'thumbs'}); const b=el('button',{title:fg.file,style:'grid-column:1/-1'},`<img src="f/${fg.id}.jpg" alt="" style="aspect-ratio:4/3">`);
+    b.onclick=()=>openLB([f],0); g.appendChild(b); P.appendChild(g); };
+  if(!fs.length){
+    if(fg){ P.innerHTML=`<div class="rhead"><h3>${info[0]}</h3><span class="rat">rat ${fg.rat} · ${fg.mag}</span></div><div class="desc">${info[1]}</div>`; figBlock(); return; }
+    P.innerHTML=`<div class="rhead"><h3>${info[0]}</h3><span class="rat">not imaged yet</span></div><div class="desc">${info[1]}</div><div class="note">This slot is waiting on tissue. Once these fields are in Drive, the node fills in like the others.</div>`;
+    return;
+  }
+  const d=regs.map(r=>REGION[r]).filter(Boolean)[0]||['',''];
+  P.innerHTML=`<div class="rhead"><h3>${info[0]}</h3><span class="rat">${fs.length} field${fs.length>1?'s':''} · ${[...new Set(fs.map(f=>f.rat))].length} rat(s)</span></div><div class="desc">${d[1]}</div>`;
+  figBlock(); if(fg) P.appendChild(el('div',{class:'rathead'},'All fields for this region'));
+  const rats=[...new Set(fs.map(f=>f.rat))].sort((a,b)=>(b===18)-(a===18)||(b===7)-(a===7)||String(a).localeCompare(String(b),undefined,{numeric:true}));
+  rats.forEach(r=>{
+    const fr=fs.filter(f=>f.rat===r);
+    const R=RATS.find(x=>x.rat===r);
+    P.appendChild(el('div',{class:'rathead'},`Rat ${r}<span>${R?R.stain+' batch':''} · ${fr.map(f=>f.region).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}</span>`));
+    MAGS.forEach(m=>{
+      const fm=fr.filter(f=>f.mag===m); if(!fm.length) return;
+      P.appendChild(el('div',{class:'rung'},`<b>${magLab(m)}</b><span>${fm.length}</span>`));
+      const g=el('div',{class:'thumbs'});
+      fm.forEach(f=>{
+        const w=el('div',{class:'tw'+(currentPick(k)===f.id?' pick':'')}); w.dataset.id=f.id;
+        const b=el('button',{title:f.src,class:'th'},`<img loading="lazy" src="f/${f.id}_t.jpg" alt="">`);b.onclick=()=>openLB(fr,fr.indexOf(f),k);
+        const u=el('button',{class:'usebtn'},currentPick(k)===f.id?'In use':'Use');
+        u.onclick=e=>{e.stopPropagation();setPick(k,f.id);markPicked(k);};
+        w.appendChild(b); w.appendChild(u); g.appendChild(w);
+      });
+      P.appendChild(g);
+    });
+  });
+  P.appendChild(el('div',{class:'note'},'Colour differs by stain batch (rats 12 and 30 blue; rats 7 and 18 magenta; PN rats are a separate cohort), so compare cell size and packing across rats, not hue.'));
+}
+
+function buildTabs(){
+  const nav=$('#tabs');
+  const cb=el('button',{},`<span class="sw" style="background:var(--acc)"></span>Basal ganglia circuit <small>${CAT.length} fields</small>`);
+  cb.onclick=pickCircuit; CIRC.btn=cb; nav.appendChild(cb);
+  const ab=el('button',{},`<span class="sw" style="background:#fff"></span>All images <small>${CAT.length}</small>`);
+  ab.onclick=pickAll; ALL.btn=ab; nav.appendChild(ab);
+  RATS.forEach(R=>{
+    const n=fields(R.rat).length;
+    const b=el('button',{},`<span class="sw" style="background:${R.stain==='blue'?'var(--blue)':R.stain==='magenta'?'var(--mag)':'var(--faint)'}"></span>Rat ${R.rat} <small>${R.sec?'section + ':''}${n} fields</small>`);
+    b.onclick=()=>pick(R); R.btn=b; nav.appendChild(b);
+  });
+}
+
+function pick(R){
+  cur=R; sel=null;
+  RATS.forEach(x=>x.btn.classList.toggle('on',x===R)); CIRC.btn.classList.remove('on'); ALL.btn.classList.remove('on'); $('#allBlock').style.display='none';
+  $('#circBlock').style.display='none'; $('#otherH').style.display=''; $('#cards').style.display='';
+  const has=!!R.sec;
+  $('#secBlock').style.display=has?'':'none';
+  $('#noSec').style.display=has?'none':'';
+  if(has){ setupSection(R); }
+  else{
+    $('#noSec').innerHTML=`No whole section was stitched for rat ${R.rat}; its fields are grouped by region below. Stain batch: <b>${R.stain}</b>.`;
+  }
+  const regs=regionsOf(R.rat);
+  const other=has?regs.filter(r=>!SEC_REGIONS.has(r)):regs;
+  $('#otherH').innerHTML=has?'Other levels <small>regions sampled at sections that were not stitched</small>':'Regions <small>click to open the magnification ladder</small>';
+  const cards=$('#cards'); cards.innerHTML='';
+  if(!other.length) cards.innerHTML='<div class="empty">All of this rat\'s fields sit on the section above.</div>';
+  other.forEach(r=>{
+    const fs=fields(R.rat,r); const rep=pickRep(fs);
+    const mags=MAGS.filter(m=>fs.some(f=>f.mag===m));
+    const c=el('button',{class:'card'},`<img loading="lazy" src="f/${rep.id}_t.jpg" alt=""><div><b>${r}</b><em>${fs.length} field${fs.length>1?'s':''} · ${mags.join(' / ')}</em></div>`);
+    c.dataset.r=r; c.onclick=()=>openRegion(r); cards.appendChild(c);
+  });
+  const first=has?R.pins[0].r:other[0];
+  openRegion(first);
+}
+const ALL={};
+function pickAll(){
+  cur=null; RATS.forEach(x=>x.btn.classList.remove('on')); CIRC.btn.classList.remove('on'); ALL.btn.classList.add('on');
+  ['#circBlock','#secBlock','#noSec','#otherH','#cards'].forEach(q=>$(q).style.display='none');
+  const B=$('#allBlock'); B.style.display='';
+  if(!B.dataset.built){
+    B.dataset.built=1;
+    const opts=(arr,lab)=>`<option value="">${lab}</option>`+arr.map(v=>`<option value="${v}">${v}</option>`).join('');
+    const regs=[...new Set(CAT.map(e=>e.region))].sort(), rats=[...new Set(CAT.map(e=>String(e.rat)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})), mags=MAGS.filter(m=>CAT.some(e=>e.mag===m));
+    B.innerHTML=`<div class="bar"><select id="aReg">${opts(regs,'all regions')}</select><select id="aRat">${opts(rats,'all rats')}</select><select id="aMag">${opts(mags,'all mags')}</select><input id="aTxt" placeholder="file name"><span class="stat" id="aCount"></span></div><div class="cards" id="aGrid"></div>`;
+    ['aReg','aRat','aMag'].forEach(i=>$('#'+i).onchange=drawAll); $('#aTxt').oninput=drawAll;
+  }
+  drawAll();
+  $('#panel').innerHTML='<div class="rhead"><h3>All images</h3></div><div class="desc">Every region-labelled image from your Drive, sorted by region, rat and magnification from the file name. Click any image to open it full size; arrow keys step through the current filter.</div>';
+}
+function drawAll(){
+  const r=$('#aReg').value, t=$('#aRat').value, m=$('#aMag').value, q=$('#aTxt').value.toLowerCase();
+  const list=CAT.filter(e=>(!r||e.region===r)&&(!t||String(e.rat)===t)&&(!m||e.mag===m)&&(!q||e.src.toLowerCase().includes(q)));
+  $('#aCount').textContent=list.length+' images';
+  const G=$('#aGrid'); G.innerHTML='';
+  list.forEach((e,i)=>{const c=el('button',{class:'card',title:e.src},`<img loading="lazy" src="f/${e.id}_t.jpg" alt=""><div><b>${e.region} · rat ${e.rat}</b><em>${magLab(e.mag)} · ${e.src}</em></div>`); c.onclick=()=>openLB(list,i); G.appendChild(c);});
+}
+function pickRep(fs){ for(const m of ['10x','4x','40x','100x','40–100x']){const f=fs.find(x=>x.mag===m); if(f) return f;} return fs[0]; }
+
+/* ---------- section viewer ---------- */
+const V={s:1,x:0,y:0,min:1,base:1};
+function setupSection(R){
+  const vw=$('#viewer'), st=$('#stage');
+  vw.style.setProperty('--ar',R.sec.w/R.sec.h);
+  st.innerHTML='';
+  const t='rat'+R.rat;
+  ['tissue','cells','regions'].forEach(l=>{
+    const im=el('img',{src:`sec/${t}_${l}.jpg`,alt:'','data-l':l,draggable:'false'}); st.appendChild(im);
+  });
+  const hi=el('img',{alt:'','data-l':'hi',draggable:'false'}); hi.style.opacity=0; hi.dataset.src=`sec/${t}_tissue_hi.jpg`; st.appendChild(hi);
+  R.pins.forEach(p=>{
+    const fs=fields(R.rat,p.r);
+    const d=el('div',{class:'pin'},`<i></i><span>${p.r} · ${fs.length}</span>`);
+    d.style.left=(p.x*100)+'%'; d.style.top=(p.y*100)+'%'; d.dataset.r=p.r;
+    d.addEventListener('pointerdown',e=>e.stopPropagation());
+    d.onclick=e=>{e.stopPropagation();openRegion(p.r);};
+    st.appendChild(d);
+  });
+  $('#secStat').innerHTML=`<b>${R.sec.n.toLocaleString()}</b> nuclei · <b>${R.sec.area}</b> mm² · ${R.sec.tiles} tiles`;
+  $('#legend').innerHTML=R.note+' Pins mark the region a field set came from, not the exact field position (hemisphere was not recorded). <b>Every nucleus</b>: each detected Nissl-stained nucleus drawn as a dot. <b>Self-sorted regions</b>: patches clustered by their own texture and packing (k = 7), no atlas given.';
+  requestAnimationFrame(()=>{fit();setLayer(layer);});
+}
+function fit(){
+  if(!cur||!cur.sec) return;
+  const vw=$('#viewer'); const W=vw.clientWidth;
+  V.base=W/cur.sec.w; V.s=1; V.x=0; V.y=0; apply();
+}
+function apply(){
+  const st=$('#stage'); const R=cur;
+  st.style.width=R.sec.w+'px'; st.style.height=R.sec.h+'px';
+  const k=V.base*V.s;
+  st.style.transform=`translate(${V.x}px,${V.y}px) scale(${k})`;
+  st.style.setProperty('--inv',1/k);
+  if(layer==='tissue'&&V.s>1.6){const hi=st.querySelector('img[data-l=hi]'); if(!hi.src) hi.src=hi.dataset.src; hi.style.opacity=1;}
+  else{const hi=st.querySelector('img[data-l=hi]'); if(hi) hi.style.opacity=0;}
+}
+function clamp(){
+  const vw=$('#viewer'); const W=vw.clientWidth,H=vw.clientHeight;
+  const k=V.base*V.s, w=cur.sec.w*k, h=cur.sec.h*k;
+  V.x=Math.min(0,Math.max(W-w,V.x)); V.y=Math.min(0,Math.max(H-h,V.y));
+}
+function zoomAt(f,cx,cy){
+  const ns=Math.min(14,Math.max(1,V.s*f)); const r=ns/V.s;
+  V.x=cx-(cx-V.x)*r; V.y=cy-(cy-V.y)*r; V.s=ns; clamp(); apply();
+}
+function setLayer(l){
+  layer=l;
+  document.querySelectorAll('#layers button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  document.querySelectorAll('#stage img').forEach(im=>{ if(im.dataset.l!=='hi') im.style.opacity=im.dataset.l===l?1:0; });
+  apply();
+}
+document.querySelectorAll('#layers button').forEach(b=>b.onclick=()=>setLayer(b.dataset.l));
+$('#zin').onclick=()=>{const v=$('#viewer');zoomAt(1.5,v.clientWidth/2,v.clientHeight/2);};
+$('#zout').onclick=()=>{const v=$('#viewer');zoomAt(1/1.5,v.clientWidth/2,v.clientHeight/2);};
+$('#zreset').onclick=fit;
+window.addEventListener('resize',()=>{ if(cur&&cur.sec){const old=V.s;fit();} });
+panZoom($('#viewer'),{
+  wheel:(f,x,y)=>zoomAt(f,x,y),
+  pan:(dx,dy)=>{V.x+=dx;V.y+=dy;clamp();apply();},
+  dbl:(x,y)=>zoomAt(2,x,y)
+});
+
+function panZoom(node,h){
+  const pts=new Map(); let lastD=0;
+  node.addEventListener('wheel',e=>{e.preventDefault();const r=node.getBoundingClientRect();h.wheel(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  node.addEventListener('dblclick',e=>{const r=node.getBoundingClientRect();h.dbl(e.clientX-r.left,e.clientY-r.top);});
+  node.addEventListener('pointerdown',e=>{node.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});node.classList.add('drag');lastD=0;});
+  node.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId))return;
+    const p=pts.get(e.pointerId); const nx=e.clientX,ny=e.clientY;
+    if(pts.size===1){h.pan(nx-p.x,ny-p.y);}
+    else if(pts.size===2){
+      const o=[...pts.entries()].find(([k])=>k!==e.pointerId)[1];
+      const d=Math.hypot(nx-o.x,ny-o.y); const r=node.getBoundingClientRect();
+      if(lastD) h.wheel(d/lastD,(nx+o.x)/2-r.left,(ny+o.y)/2-r.top);
+      lastD=d;
+    }
+    p.x=nx;p.y=ny;
+  });
+  const up=e=>{pts.delete(e.pointerId);lastD=0;if(!pts.size)node.classList.remove('drag');};
+  node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up);
+}
+
+/* ---------- region panel ---------- */
+function openRegion(r){
+  sel=r;
+  document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('on',p.dataset.r===r));
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.r===r));
+  const fs=fields(cur.rat,r);
+  const P=$('#panel'); const info=REGION[r]||[r,''];
+  P.innerHTML=`<div class="rhead"><h3>${r}</h3><span class="rat">rat ${cur.rat} · ${fs.length} field${fs.length>1?'s':''}</span></div>
+  <div class="desc"><b style="color:var(--ink);font-weight:500">${info[0]}.</b> ${info[1]}</div>`;
+  MAGS.forEach(m=>{
+    const fm=fs.filter(f=>f.mag===m);
+    if(!fm.length && m==='40–100x') return;
+    const w=UM_PX[m]?Math.round(SRC_W*UM_PX[m]):null;
+    const rung=el('div',{class:'rung'},`<b>${m}</b><span>${w?('field ≈ '+(w>=1000?(w/1000).toFixed(2)+' mm':w+' µm')+' wide'):''}${fm.length?' · '+fm.length:''}</span>`);
+    P.appendChild(rung);
+    if(!fm.length){P.appendChild(el('div',{class:'miss'},'not imaged at this magnification'));return;}
+    const g=el('div',{class:'thumbs'});
+    fm.forEach(f=>{const b=el('button',{title:f.src},`<img loading="lazy" src="f/${f.id}_t.jpg" alt="">`);b.onclick=()=>openLB(fs,fs.indexOf(f));g.appendChild(b);});
+    P.appendChild(g);
+  });
+  P.appendChild(el('div',{class:'note'},`Stain batch: ${cur.stain}. Rats 12 and 30 were stained in the blue batch, rat 7 and rat 18's second slide set in the magenta batch, so colour differences across rats are partly batch, not biology. Original tiles are 1600 × 1200 px; images here are downsampled to 960 px.`));
+}
+
+/* ---------- lightbox ---------- */
+const L={list:[],i:0,s:1,x:0,y:0,base:1};
+function openLB(list,i,node){L.node=node||null;L.list=list;L.i=i;$('#lb').classList.add('open');strip();show();}
+function closeLB(){$('#lb').classList.remove('open');}
+function strip(){
+  const s=$('#lbStrip');s.innerHTML='';
+  L.list.forEach((f,k)=>{const b=el('button',{},`<img src="f/${f.id}_t.jpg" alt=""><div class="lab">${f.mag}</div>`);b.onclick=()=>{L.i=k;show();};s.appendChild(b);});
+}
+function show(){
+  const f=L.list[L.i]; const img=$('#lbImg');
+  $('#lbTitle').textContent=`Rat ${f.rat} · ${f.region} · ${magLab(f.mag)}`;
+  $('#lbSub').textContent=`${L.i+1} / ${L.list.length} · ${f.src}`;
+  document.querySelectorAll('#lbStrip button').forEach((b,k)=>b.classList.toggle('on',k===L.i));
+  const sb=document.querySelectorAll('#lbStrip button')[L.i]; if(sb) sb.scrollIntoView({block:'nearest',inline:'center'});
+  const ub=$('#lbUse');
+  if(L.node){ub.style.display='';const on=currentPick(L.node)===f.id;ub.classList.toggle('done',on);ub.textContent=on?'In use for '+L.node:'Use for '+L.node;}
+  else ub.style.display='none';
+  img.onload=()=>{lbFit();};
+  img.src=`f/${f.id}.jpg`;
+  if(img.complete) lbFit();
+}
+function lbFit(){
+  const w=$('#lbWrap'),img=$('#lbImg'); if(!img.naturalWidth) return;
+  L.base=Math.min(w.clientWidth/img.naturalWidth,w.clientHeight/img.naturalHeight);
+  L.s=1; L.x=(w.clientWidth-img.naturalWidth*L.base)/2; L.y=(w.clientHeight-img.naturalHeight*L.base)/2; lbApply();
+}
+function lbApply(){
+  const img=$('#lbImg'); const k=L.base*L.s;
+  img.style.transform=`translate(${L.x}px,${L.y}px) scale(${k})`;
+  const f=L.list[L.i]; const um=UM_PX[f.mag]; const sc=$('#scale');
+  if(!um){sc.style.display='none';return;}
+  sc.style.display='';
+  const umPerScreenPx=um*(SRC_W/img.naturalWidth)/k;
+  const target=140*umPerScreenPx; const nice=[1,2,5,10,20,25,50,100,200,250,500,1000,2000];
+  const v=nice.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);
+  sc.firstElementChild.style.width=(v/umPerScreenPx)+'px';
+  sc.lastElementChild.textContent=v>=1000?(v/1000)+' mm':v+' µm';
+}
+function lbZoom(f,cx,cy){const ns=Math.min(10,Math.max(1,L.s*f)),r=ns/L.s;L.x=cx-(cx-L.x)*r;L.y=cy-(cy-L.y)*r;L.s=ns;lbApply();}
+panZoom($('#lbWrap'),{wheel:lbZoom,pan:(dx,dy)=>{L.x+=dx;L.y+=dy;lbApply();},dbl:(x,y)=>lbZoom(2,x,y)});
+$('#lbClose').onclick=closeLB;
+$('#lbUse').onclick=()=>{if(!L.node)return;setPick(L.node,L.list[L.i].id);markPicked(L.node);show();};
+document.addEventListener('keydown',e=>{
+  if(!$('#lb').classList.contains('open'))return;
+  if(e.key==='Escape')closeLB();
+  if(e.key==='ArrowRight'){L.i=(L.i+1)%L.list.length;show();}
+  if(e.key==='ArrowLeft'){L.i=(L.i-1+L.list.length)%L.list.length;show();}
+});
+window.addEventListener('resize',()=>{if($('#lb').classList.contains('open'))lbFit();});
+</script>
+</body>
+</html>

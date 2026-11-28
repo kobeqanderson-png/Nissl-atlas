@@ -1,0 +1,208 @@
+<svg id="circ" viewBox="0 0 1100 730" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" font-family="Inter,system-ui,sans-serif">
+<defs>
+<marker id="a4fc3c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4fc3c3"/></marker>
+<marker id="b4fc3c3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><rect x="4" y="0" width="2.4" height="10" fill="#4fc3c3"/></marker>
+<marker id="a5ec27a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5ec27a"/></marker>
+<marker id="b5ec27a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><rect x="4" y="0" width="2.4" height="10" fill="#5ec27a"/></marker>
+<marker id="a9fb2c8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9fb2c8"/></marker>
+<marker id="b9fb2c8" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><rect x="4" y="0" width="2.4" height="10" fill="#9fb2c8"/></marker>
+<marker id="aa0a4ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a0a4ad"/></marker>
+<marker id="ba0a4ad" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><rect x="4" y="0" width="2.4" height="10" fill="#a0a4ad"/></marker>
+<marker id="ab48ce0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b48ce0"/></marker>
+<marker id="bb48ce0" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><rect x="4" y="0" width="2.4" height="10" fill="#b48ce0"/></marker>
+<marker id="ae0645a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e0645a"/></marker>
+<marker id="be0645a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><rect x="4" y="0" width="2.4" height="10" fill="#e0645a"/></marker>
+<marker id="ae39a52" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e39a52"/></marker>
+<marker id="be39a52" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><rect x="4" y="0" width="2.4" height="10" fill="#e39a52"/></marker>
+<marker id="ae9b44c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e9b44c"/></marker>
+<marker id="be9b44c" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><rect x="4" y="0" width="2.4" height="10" fill="#e9b44c"/></marker>
+<clipPath id="cCortex"><rect x="455" y="18" width="190" height="118" rx="9"/></clipPath>
+<clipPath id="cDMS"><rect x="78" y="196" width="124" height="104" rx="9"/></clipPath>
+<clipPath id="cDLS"><rect x="214" y="196" width="124" height="104" rx="9"/></clipPath>
+<clipPath id="cCPu"><rect x="350" y="196" width="124" height="104" rx="9"/></clipPath>
+<clipPath id="cIC"><rect x="528" y="206" width="130" height="100" rx="9"/></clipPath>
+<clipPath id="cPf"><rect x="830" y="180" width="170" height="112" rx="9"/></clipPath>
+<clipPath id="cVAVL"><rect x="830" y="335" width="170" height="112" rx="9"/></clipPath>
+<clipPath id="cGPe"><rect x="96" y="398" width="170" height="112" rx="9"/></clipPath>
+<clipPath id="cSTN"><rect x="96" y="586" width="170" height="112" rx="9"/></clipPath>
+<clipPath id="cEPN"><rect x="430" y="420" width="180" height="118" rx="9"/></clipPath>
+<clipPath id="cSNr"><rect x="430" y="606" width="180" height="112" rx="9"/></clipPath>
+<clipPath id="cSNc"><rect x="654" y="606" width="160" height="112" rx="9"/></clipPath>
+<clipPath id="cHb"><rect x="850" y="560" width="150" height="104" rx="9"/></clipPath>
+</defs>
+<rect x="62" y="172" width="428" height="140" rx="14" fill="none" stroke="#3a4050" stroke-dasharray="4 4"/><text x="74" y="188" fill="#9a9ea8" font-size="12" letter-spacing=".08em">STRIATUM</text>
+<rect x="816" y="160" width="198" height="300" rx="14" fill="none" stroke="#3a4050" stroke-dasharray="4 4"/><text x="828" y="176" fill="#9a9ea8" font-size="12" letter-spacing=".08em">THALAMUS</text>
+<path d="M520,136 C 470,165 380,170 300,194" fill="none" stroke="#9fb2c8" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#a9fb2c8)"/>
+<text x="400" y="160" fill="#9fb2c8" font-size="11.5" font-style="italic" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="4">corticostriatal</text>
+<path d="M455,52 L 64,52 Q 32,52 32,90 L 32,566 Q 32,632 92,634" fill="none" stroke="#b48ce0" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#ab48ce0)"/>
+<text x="74" y="330" fill="#b48ce0" font-size="11.5" font-style="italic" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="4">hyperdirect</text>
+<path d="M178,300 L 180,396" fill="none" stroke="#e0645a" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#be0645a)"/>
+<text x="190" y="355" fill="#e0645a" font-size="11.5" font-style="italic" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="4">indirect</text>
+<path d="M181,510 L 181,584" fill="none" stroke="#e0645a" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#be0645a)"/>
+<path d="M266,628 C 340,610 380,520 428,490" fill="none" stroke="#e0645a" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#ae0645a)"/>
+<path d="M266,660 C 330,665 380,662 428,662" fill="none" stroke="#e0645a" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#ae0645a)"/>
+<path d="M400,300 C 430,350 480,380 500,418" fill="none" stroke="#5ec27a" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#b5ec27a)"/>
+<text x="470" y="370" fill="#5ec27a" font-size="11.5" font-style="italic" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="4">direct</text>
+<path d="M372,300 C 330,420 340,580 428,646" fill="none" stroke="#5ec27a" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#b5ec27a)"/>
+<path d="M612,470 C 700,460 760,420 828,400" fill="none" stroke="#a0a4ad" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#ba0a4ad)"/>
+<path d="M612,670 C 720,660 760,470 828,430" fill="none" stroke="#a0a4ad" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#ba0a4ad)"/>
+<path d="M1000,390 C 1085,390 1085,70 647,70" fill="none" stroke="#9fb2c8" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#a9fb2c8)"/>
+<text x="880" y="92" fill="#9fb2c8" font-size="11.5" font-style="italic" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="4">thalamocortical</text>
+<path d="M830,226 C 720,160 560,160 470,194" fill="none" stroke="#4fc3c3" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#a4fc3c3)"/>
+<text x="660" y="165" fill="#4fc3c3" font-size="11.5" font-style="italic" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="4">thalamostriatal</text>
+<path d="M734,606 C 770,470 560,360 430,302" fill="none" stroke="#e9b44c" stroke-width="2.6" stroke-opacity=".9" stroke-dasharray="7 5" marker-end="url(#ae9b44c)"/>
+<text x="700" y="520" fill="#e9b44c" font-size="11.5" font-style="italic" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="4">dopamine</text>
+<path d="M612,515 C 720,540 790,590 848,605" fill="none" stroke="#e39a52" stroke-width="2.6" stroke-opacity=".9" marker-end="url(#ae39a52)"/>
+<g class="node" data-k="Cortex" data-regs="" tabindex="0">
+<image href="f/pick_Cortex.jpg" x="455" y="18" width="190" height="118" preserveAspectRatio="xMidYMid slice" clip-path="url(#cCortex)"/>
+<rect x="455" y="102" width="190" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cCortex)"/>
+<text x="464" y="121" fill="#e8e6e1" font-size="14" font-weight="600">Cortex</text>
+<text x="464" y="132" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
+<text x="457" y="148" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r2c004.tif</text>
+<rect class="fr" x="455" y="18" width="190" height="118" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+</g>
+<g class="node" data-k="DMS" data-regs="DMS" tabindex="0">
+<image href="f/pick_DMS.jpg" x="78" y="196" width="124" height="104" preserveAspectRatio="xMidYMid slice" clip-path="url(#cDMS)"/>
+<rect x="78" y="266" width="124" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cDMS)"/>
+<text x="87" y="285" fill="#e8e6e1" font-size="14" font-weight="600">DMS</text>
+<text x="87" y="296" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
+<text x="80" y="312" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r3c003.tif</text>
+<rect class="fr" x="78" y="196" width="124" height="104" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+<clipPath id="icDMS"><circle cx="167" cy="231" r="28"/></clipPath>
+<circle cx="167" cy="231" r="30.5" fill="#0f1115"/>
+<image href="f/inset_DMS.jpg" x="139" y="203" width="56" height="56" clip-path="url(#icDMS)"/>
+<circle class="inring" cx="167" cy="231" r="28" fill="none" stroke="#e9b44c" stroke-width="1.8"/>
+<line x1="153.9" y1="250" x2="180.1" y2="250" stroke="#0f1115" stroke-width="4" stroke-linecap="round"/>
+<line x1="153.9" y1="250" x2="180.1" y2="250" stroke="#fff" stroke-width="2"/>
+<text x="167" y="247" fill="#fff" font-size="6.5" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">20 µm</text>
+<text x="167" y="214" fill="#fff" font-size="7" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">40x</text>
+</g>
+<g class="node" data-k="DLS" data-regs="DLS" tabindex="0">
+<image href="f/pick_DLS.jpg" x="214" y="196" width="124" height="104" preserveAspectRatio="xMidYMid slice" clip-path="url(#cDLS)"/>
+<rect x="214" y="266" width="124" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cDLS)"/>
+<text x="223" y="285" fill="#e8e6e1" font-size="14" font-weight="600">DLS</text>
+<text x="223" y="296" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
+<text x="216" y="312" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r4c006.tif</text>
+<rect class="fr" x="214" y="196" width="124" height="104" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+<clipPath id="icDLS"><circle cx="303" cy="231" r="28"/></clipPath>
+<circle cx="303" cy="231" r="30.5" fill="#0f1115"/>
+<image href="f/inset_DLS.jpg" x="275" y="203" width="56" height="56" clip-path="url(#icDLS)"/>
+<circle class="inring" cx="303" cy="231" r="28" fill="none" stroke="#e9b44c" stroke-width="1.8"/>
+<line x1="289.9" y1="250" x2="316.1" y2="250" stroke="#0f1115" stroke-width="4" stroke-linecap="round"/>
+<line x1="289.9" y1="250" x2="316.1" y2="250" stroke="#fff" stroke-width="2"/>
+<text x="303" y="247" fill="#fff" font-size="6.5" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">20 µm</text>
+<text x="303" y="214" fill="#fff" font-size="7" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">40x</text>
+</g>
+<g class="node" data-k="CPu" data-regs="CPu" tabindex="0">
+<image href="f/pick_CPu.jpg" x="350" y="196" width="124" height="104" preserveAspectRatio="xMidYMid slice" clip-path="url(#cCPu)"/>
+<rect x="350" y="266" width="124" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cCPu)"/>
+<text x="359" y="285" fill="#e8e6e1" font-size="14" font-weight="600">CPu</text>
+<text x="359" y="296" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
+<text x="352" y="312" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_4x_r4c002.tif</text>
+<rect class="fr" x="350" y="196" width="124" height="104" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+<clipPath id="icCPu"><circle cx="439" cy="231" r="28"/></clipPath>
+<circle cx="439" cy="231" r="30.5" fill="#0f1115"/>
+<image href="f/inset_CPu.jpg" x="411" y="203" width="56" height="56" clip-path="url(#icCPu)"/>
+<circle class="inring" cx="439" cy="231" r="28" fill="none" stroke="#e9b44c" stroke-width="1.8"/>
+<line x1="428.8" y1="250" x2="449.2" y2="250" stroke="#0f1115" stroke-width="4" stroke-linecap="round"/>
+<line x1="428.8" y1="250" x2="449.2" y2="250" stroke="#fff" stroke-width="2"/>
+<text x="439" y="247" fill="#fff" font-size="6.5" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">10 µm</text>
+<text x="439" y="214" fill="#fff" font-size="7" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">100x</text>
+</g>
+<g class="node" data-k="IC" data-regs="IC" tabindex="0">
+<image href="f/pick_IC.jpg" x="528" y="206" width="130" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#cIC)"/>
+<rect x="528" y="272" width="130" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cIC)"/>
+<text x="537" y="291" fill="#e8e6e1" font-size="14" font-weight="600">Internal capsule</text>
+<text x="537" y="302" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
+<text x="530" y="318" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_sp1_dms_4x002.tif</text>
+<rect class="fr" x="528" y="206" width="130" height="100" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+</g>
+<g class="node" data-k="Pf" data-regs="Pf,Thalamus" tabindex="0">
+<image href="f/pick_Pf.jpg" x="830" y="180" width="170" height="112" preserveAspectRatio="xMidYMid slice" clip-path="url(#cPf)"/>
+<rect x="830" y="258" width="170" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cPf)"/>
+<text x="839" y="277" fill="#e8e6e1" font-size="14" font-weight="600">Pf</text>
+<text x="839" y="288" fill="#9a9ea8" font-size="9.5">rat 30 · 10x</text>
+<text x="832" y="304" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat30_epn_10x_s001.tif</text>
+<rect class="fr" x="830" y="180" width="170" height="112" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+<clipPath id="icPf"><circle cx="965" cy="215" r="28"/></clipPath>
+<circle cx="965" cy="215" r="30.5" fill="#0f1115"/>
+<image href="f/inset_Pf.jpg" x="937" y="187" width="56" height="56" clip-path="url(#icPf)"/>
+<circle class="inring" cx="965" cy="215" r="28" fill="none" stroke="#e9b44c" stroke-width="1.8"/>
+<line x1="953.5" y1="234" x2="976.5" y2="234" stroke="#0f1115" stroke-width="4" stroke-linecap="round"/>
+<line x1="953.5" y1="234" x2="976.5" y2="234" stroke="#fff" stroke-width="2"/>
+<text x="965" y="231" fill="#fff" font-size="6.5" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">10 µm</text>
+<text x="965" y="198" fill="#fff" font-size="7" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">100x</text>
+</g>
+<g class="node empty" data-k="VAVL" data-regs="" tabindex="0">
+<rect x="830" y="335" width="170" height="112" rx="9" fill="#14171d" stroke="#5f6470" stroke-dasharray="5 4"/>
+<text x="840" y="359" fill="#c9c6bf" font-size="14" font-weight="600">VA / VL</text>
+<text x="840" y="375" fill="#7d828c" font-size="9.5">motor thalamus</text>
+<text x="840" y="405" fill="#e9b44c" font-size="10" font-weight="600">NOT IMAGED YET</text>
+<text x="840" y="421" fill="#7d828c" font-size="9.5" font-style="italic">Expected: Evenly spaced medium</text>
+<text x="840" y="433" fill="#7d828c" font-size="9.5" font-style="italic">relay neurons</text>
+</g>
+<g class="node" data-k="GPe" data-regs="GPe" tabindex="0">
+<image href="f/pick_GPe.jpg" x="96" y="398" width="170" height="112" preserveAspectRatio="xMidYMid slice" clip-path="url(#cGPe)"/>
+<rect x="96" y="476" width="170" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cGPe)"/>
+<text x="105" y="495" fill="#e8e6e1" font-size="14" font-weight="600">GPe</text>
+<text x="105" y="506" fill="#9a9ea8" font-size="9.5">rat 18 · 4x</text>
+<text x="98" y="522" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat18_sp1_gpe_4x001.tif</text>
+<rect class="fr" x="96" y="398" width="170" height="112" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+<clipPath id="icGPe"><circle cx="231" cy="433" r="28"/></clipPath>
+<circle cx="231" cy="433" r="30.5" fill="#0f1115"/>
+<image href="f/inset_GPe.jpg" x="203" y="405" width="56" height="56" clip-path="url(#icGPe)"/>
+<circle class="inring" cx="231" cy="433" r="28" fill="none" stroke="#e9b44c" stroke-width="1.8"/>
+<line x1="220.8" y1="452" x2="241.2" y2="452" stroke="#0f1115" stroke-width="4" stroke-linecap="round"/>
+<line x1="220.8" y1="452" x2="241.2" y2="452" stroke="#fff" stroke-width="2"/>
+<text x="231" y="449" fill="#fff" font-size="6.5" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">10 µm</text>
+<text x="231" y="416" fill="#fff" font-size="7" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">100x</text>
+</g>
+<g class="node" data-k="STN" data-regs="STN" tabindex="0">
+<image href="f/pick_STN.jpg" x="96" y="586" width="170" height="112" preserveAspectRatio="xMidYMid slice" clip-path="url(#cSTN)"/>
+<rect x="96" y="664" width="170" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cSTN)"/>
+<text x="105" y="683" fill="#e8e6e1" font-size="14" font-weight="600">STN</text>
+<text x="105" y="694" fill="#9a9ea8" font-size="9.5">rat 7 · 4x</text>
+<text x="98" y="710" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">SP!_rat7_STN_4x001.tif</text>
+<rect class="fr" x="96" y="586" width="170" height="112" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+<clipPath id="icSTN"><circle cx="231" cy="621" r="28"/></clipPath>
+<circle cx="231" cy="621" r="30.5" fill="#0f1115"/>
+<image href="f/inset_STN.jpg" x="203" y="593" width="56" height="56" clip-path="url(#icSTN)"/>
+<circle class="inring" cx="231" cy="621" r="28" fill="none" stroke="#e9b44c" stroke-width="1.8"/>
+<line x1="220.8" y1="640" x2="241.2" y2="640" stroke="#0f1115" stroke-width="4" stroke-linecap="round"/>
+<line x1="220.8" y1="640" x2="241.2" y2="640" stroke="#fff" stroke-width="2"/>
+<text x="231" y="637" fill="#fff" font-size="6.5" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">10 µm</text>
+<text x="231" y="604" fill="#fff" font-size="7" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#0f1115" stroke-width="2.2">100x</text>
+</g>
+<g class="node" data-k="EPN" data-regs="EPN,GPi" tabindex="0">
+<image href="f/pick_EPN.jpg" x="430" y="420" width="180" height="118" preserveAspectRatio="xMidYMid slice" clip-path="url(#cEPN)"/>
+<rect x="430" y="504" width="180" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cEPN)"/>
+<text x="439" y="523" fill="#e8e6e1" font-size="14" font-weight="600">EPN / GPi</text>
+<text x="439" y="534" fill="#9a9ea8" font-size="9.5">rat 7 · 4x</text>
+<text x="432" y="550" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">SP!_rat7_EPN_4x001.tif</text>
+<rect class="fr" x="430" y="420" width="180" height="118" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+</g>
+<g class="node empty" data-k="SNr" data-regs="" tabindex="0">
+<rect x="430" y="606" width="180" height="112" rx="9" fill="#14171d" stroke="#5f6470" stroke-dasharray="5 4"/>
+<text x="440" y="630" fill="#c9c6bf" font-size="14" font-weight="600">SNr</text>
+<text x="440" y="646" fill="#7d828c" font-size="9.5">substantia nigra, reticulata</text>
+<text x="440" y="676" fill="#e9b44c" font-size="10" font-weight="600">NOT IMAGED YET</text>
+<text x="440" y="692" fill="#7d828c" font-size="9.5" font-style="italic">Expected: Sparse large cells</text>
+<text x="440" y="704" fill="#7d828c" font-size="9.5" font-style="italic">in a pale fibre-rich zone</text>
+</g>
+<g class="node empty" data-k="SNc" data-regs="" tabindex="0">
+<rect x="654" y="606" width="160" height="112" rx="9" fill="#14171d" stroke="#5f6470" stroke-dasharray="5 4"/>
+<text x="664" y="630" fill="#c9c6bf" font-size="14" font-weight="600">SNc</text>
+<text x="664" y="646" fill="#7d828c" font-size="9.5">substantia nigra, compacta</text>
+<text x="664" y="676" fill="#e9b44c" font-size="10" font-weight="600">NOT IMAGED YET</text>
+<text x="664" y="692" fill="#7d828c" font-size="9.5" font-style="italic">Expected: Dense dark band of</text>
+<text x="664" y="704" fill="#7d828c" font-size="9.5" font-style="italic">large dopamine cells</text>
+</g>
+<g class="node" data-k="Hb" data-regs="Habenula" tabindex="0">
+<image href="f/pick_Hb.jpg" x="850" y="560" width="150" height="104" preserveAspectRatio="xMidYMid slice" clip-path="url(#cHb)"/>
+<rect x="850" y="630" width="150" height="34" fill="#0f1115" fill-opacity=".78" clip-path="url(#cHb)"/>
+<text x="859" y="649" fill="#e8e6e1" font-size="14" font-weight="600">Habenula</text>
+<text x="859" y="660" fill="#9a9ea8" font-size="9.5">rat 30 · 4x</text>
+<text x="852" y="676" fill="#e9b44c" font-size="9.5" font-family="ui-monospace,Menlo,monospace" paint-order="stroke" stroke="#0f1115" stroke-width="3">rat30_epn_4x_s001.tif</text>
+<rect class="fr" x="850" y="560" width="150" height="104" rx="9" fill="none" stroke="#e9b44c" stroke-width="1.6"/>
+</g>
+</svg>

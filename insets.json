@@ -1,0 +1,74 @@
+{
+ "DMS": {
+  "src": "rat18_dms_40x_1",
+  "mag": "40x",
+  "label": "medium neurons",
+  "diam_um": 42.6,
+  "bar_um": 20,
+  "crop_px": [
+   1088,
+   616,
+   448
+  ]
+ },
+ "DLS": {
+  "src": "rat18_dls_40x_1",
+  "mag": "40x",
+  "label": "medium neurons",
+  "diam_um": 42.6,
+  "bar_um": 20,
+  "crop_px": [
+   304,
+   280,
+   448
+  ]
+ },
+ "CPu": {
+  "src": "rat30_cpu_100x_s001",
+  "mag": "100x",
+  "label": "large neuron",
+  "diam_um": 27.4,
+  "bar_um": 10,
+  "crop_px": [
+   312,
+   360,
+   720
+  ]
+ },
+ "GPe": {
+  "src": "rat30_gpe_100x_s003",
+  "mag": "100x",
+  "label": "large neuron",
+  "diam_um": 27.4,
+  "bar_um": 10,
+  "crop_px": [
+   0,
+   180,
+   720
+  ]
+ },
+ "STN": {
+  "src": "rat30_stn_100x_s002",
+  "mag": "100x",
+  "label": "spindle neurons",
+  "diam_um": 27.4,
+  "bar_um": 10,
+  "crop_px": [
+   280,
+   240,
+   720
+  ]
+ },
+ "Pf": {
+  "src": "rat30_thal_100x_s001",
+  "mag": "100x",
+  "label": "thalamic neurons",
+  "diam_um": 24.4,
+  "bar_um": 10,
+  "crop_px": [
+   400,
+   280,
+   640
+  ]
+ }
+}
