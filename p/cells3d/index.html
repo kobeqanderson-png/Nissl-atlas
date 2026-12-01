@@ -62,7 +62,7 @@ input[type=range]{width:100%}
 import * as THREE from './lib/three.module.js';
 import {OrbitControls} from './lib/OrbitControls.js';
 const STACKS=[
- {k:'s1',name:'Series 1 (12 planes)'},{k:'s2',name:'Series 2 (7)'},{k:'s3',name:'Series 3 (6)'},{k:'q1',name:'Seq 1 (6)'}];
+ {k:'f5',name:'Measured focal series (21)'},{k:'s1',name:'Series 1 (12 planes)'},{k:'s2',name:'Series 2 (7)'},{k:'s3',name:'Series 3 (6)'},{k:'q1',name:'Seq 1 (6)'}];
 const $=id=>document.getElementById(id);
 const view=$('view');
 const R=new THREE.WebGLRenderer({antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,2)); view.appendChild(R.domElement);
@@ -80,7 +80,7 @@ function ramp(t){t=Math.max(0,Math.min(1,t));const a=[[0.27,0.0,0.33],[0.23,0.32
  const x=t*(a.length-1),i=Math.min(a.length-2,Math.floor(x)),f=x-i;return new THREE.Color(...a[i].map((v,j)=>v+(a[i+1][j]-v)*f))}
 function colourOf(c,i){
  if(colorBy==='id'){return new THREE.Color().setHSL((i*0.618)%1,0.6,0.58)}
- if(colorBy==='depth'){return ramp(c.cz/((J.n-1)*J.zstep||1))}
+ if(colorBy==='depth'){return ramp(c.cz/(J.depth||1))}
  const vs=J.cells.map(x=>x.vol).sort((a,b)=>a-b), lo=vs[Math.floor(vs.length*.05)], hi=vs[Math.floor(vs.length*.95)];
  return ramp((c.vol-lo)/(hi-lo||1))}
 function clear(){meshes.forEach(m=>{world.remove(m);m.geometry.dispose();m.material.dispose()});meshes=[];
@@ -89,6 +89,8 @@ async function load(k){
  cur=k; clear(); $('cell').style.display='none';
  document.querySelectorAll('#stacks button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
  J=await (await fetch(`data/${k}_cells.json`)).json();
+ if(!J.zs) J.zs=Array.from({length:J.n},(_,i)=>i*J.zstep);
+ J.depth=J.zs[J.n-1]-J.zs[0];
  const cx=J.w/2, cy=J.h/2;
  world.position.set(-cx,cy,0);
  J.cells.forEach((c,i)=>{
@@ -98,30 +100,30 @@ async function load(k){
   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:colourOf(c,i),roughness:.55,metalness:.05,transparent:true,opacity:.92,side:THREE.DoubleSide}));
   m.userData={c,i}; world.add(m); meshes.push(m);
  });
- const fg=new THREE.EdgesGeometry(new THREE.BoxGeometry(J.w,J.h,(J.n-1)*J.zstep));
- frame=new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:0x3a4350})); frame.position.set(cx,-cy,(J.n-1)*J.zstep/2); world.add(frame);
+ const fg=new THREE.EdgesGeometry(new THREE.BoxGeometry(J.w,J.h,J.depth));
+ frame=new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:0x3a4350})); frame.position.set(cx,-cy,J.depth/2); world.add(frame);
  imgPlane=new THREE.Mesh(new THREE.PlaneGeometry(J.w,J.h),new THREE.MeshBasicMaterial({transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));
  imgPlane.position.set(cx,-cy,0); world.add(imgPlane);
  $('z').max=J.n-1; $('z').value=Math.floor((J.n-1)/2);
  applyZX(); setZ(); stats(); hist();
- C.position.set(0,-J.h*1.15,J.w*0.75); O.target.set(0,0,(J.n-1)*J.zstep*zx/2); O.update();
- $('method').innerHTML=`<b>How this was built.</b> ${J.n} focal planes, ${J.zstep} µm apart (focus knob 90 to 91.3 per step, as recorded at the scope), ${J.w} × ${J.h} µm field. In each plane a pretrained nucleus/soma detector (StarDist, brightfield model) outlined stained cell bodies, and only outlines that were in sharp focus in that plane were kept. Outlines that overlapped in neighbouring planes were joined into one cell, and the stacked outlines were smoothed into a surface. Volume = in-focus area × plane spacing, summed.<br><br><b>Read with care.</b> Depth resolution is limited by the ${J.zstep} µm step and the out-of-focus blur of brightfield, so top and bottom of each cell are approximate. Cells cut by the section surface or the field edge look smaller than they are. Sizes use the LAS 100x calibration (0.0235 µm per full-resolution pixel); a stage-micrometer check at 100x is still outstanding.`;
+ C.position.set(0,-J.h*1.15,J.w*0.75); O.target.set(0,0,J.depth*zx/2); O.update();
+ $('method').innerHTML=`<b>How this was built.</b> ${J.n} focal planes${k==='f5'?', measured at the focus knob: 1 µm steps through the first 9 planes, then 0.5 µm steps':', taken as '+J.zstep+' µm apart (focus knob 90 to 91.3 per step, as recorded at the scope)'}, ${J.w} × ${J.h} µm field. In each plane a pretrained nucleus/soma detector (StarDist, brightfield model) outlined stained cell bodies, and only outlines that were in sharp focus in that plane were kept. Outlines that overlapped in neighbouring planes were joined into one cell, and the stacked outlines were smoothed into a surface. Volume = in-focus area × plane spacing, summed.<br><br><b>Read with care.</b> Depth resolution is limited by the step size and the out-of-focus blur of brightfield, so top and bottom of each cell are approximate. Cells cut by the section surface or the field edge look smaller than they are. Sizes use the LAS 100x calibration (0.0235 µm per full-resolution pixel); a stage-micrometer check at 100x is still outstanding.`;
 }
 function setZ(){
  const z=+$('z').value, url=`data/${cur}_z${z}.jpg`;
- $('zlab').textContent=`${z+1} of ${J.n} · ${(z*J.zstep).toFixed(1)} µm`;
- $('hudz').innerHTML=`Plane <b>${z+1}</b> of ${J.n}, depth ${(z*J.zstep).toFixed(1)} µm`;
+ $('zlab').textContent=`${z+1} of ${J.n} · ${J.zs[z].toFixed(1)} µm`;
+ $('hudz').innerHTML=`Plane <b>${z+1}</b> of ${J.n}, depth ${J.zs[z].toFixed(1)} µm`;
  $('slice').src=url;
  const set=t=>{imgPlane.material.map=t;imgPlane.material.needsUpdate=true};
  if(texCache[url]) set(texCache[url]); else loader.load(url,t=>{t.colorSpace=THREE.SRGBColorSpace;texCache[url]=t;set(t)});
- imgPlane.position.z=z*J.zstep;
- meshes.forEach(m=>{const c=m.userData.c, near=Math.abs(c.cz-z*J.zstep)<=J.zstep*1.2; m.material.opacity=$('showImg').checked?(near?.95:.35):.92});
+ imgPlane.position.z=J.zs[z];
+ meshes.forEach(m=>{const c=m.userData.c, near=Math.abs(c.cz-J.zs[z])<=1.3; m.material.opacity=$('showImg').checked?(near?.95:.35):.92});
 }
 function applyZX(){world.scale.set(1,1,zx);$('zxl').textContent=zx+'x'}
 function stats(){
  const v=J.cells.map(c=>c.vol).sort((a,b)=>a-b), d=J.cells.map(c=>c.dmax).sort((a,b)=>a-b), q=(a,p)=>a[Math.floor((a.length-1)*p)];
  const area=J.w*J.h/1e6, depth=(J.n-1)*J.zstep/1000;
- $('stats').innerHTML=[['Cells rebuilt',J.cells.length],['Median volume',q(v,.5).toFixed(0)+' µm³'],['Middle half',q(v,.25).toFixed(0)+'–'+q(v,.75).toFixed(0)+' µm³'],['Median widest diameter',q(d,.5).toFixed(1)+' µm'],['Field',J.w.toFixed(0)+' × '+J.h.toFixed(0)+' µm'],['Depth sampled',((J.n-1)*J.zstep).toFixed(1)+' µm']]
+ $('stats').innerHTML=[['Cells rebuilt',J.cells.length],['Median volume',q(v,.5).toFixed(0)+' µm³'],['Middle half',q(v,.25).toFixed(0)+'–'+q(v,.75).toFixed(0)+' µm³'],['Median widest diameter',q(d,.5).toFixed(1)+' µm'],['Field',J.w.toFixed(0)+' × '+J.h.toFixed(0)+' µm'],['Depth sampled',J.depth.toFixed(1)+' µm']]
   .map(([k,v])=>`<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
 }
 function hist(){
@@ -142,7 +144,7 @@ R.domElement.addEventListener('pointerup',e=>{
  sel=hit.object; sel.material.emissive.setHex(0x553300); const c=sel.userData.c;
  $('cell').style.display='block';
  $('cell').innerHTML=`<b>Cell ${c.id}</b><br>Volume ${c.vol} µm³ · widest diameter ${c.dmax} µm<br>Seen in ${c.planes} planes (${c.zext} µm deep) · centre at ${c.cz.toFixed(1)} µm depth<br>Outline elongation (0 round, 1 line): ${c.ecc}`;
- const zi=Math.round(c.cz/J.zstep); $('z').value=Math.max(0,Math.min(J.n-1,zi)); setZ();
+ let zi=0;J.zs.forEach((q,i)=>{if(Math.abs(q-c.cz)<Math.abs(J.zs[zi]-c.cz))zi=i}); $('z').value=Math.max(0,Math.min(J.n-1,zi)); setZ();
 });
 $('stacks').innerHTML=STACKS.map(s=>`<button data-k="${s.k}">${s.name}</button>`).join('');
 $('stacks').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.k)};
@@ -150,7 +152,7 @@ $('colorby').onclick=e=>{const b=e.target.closest('button');if(!b)return;colorBy
 $('z').oninput=setZ; $('showImg').onchange=()=>{imgPlane.visible=$('showImg').checked;setZ()};
 $('showCells').onchange=()=>meshes.forEach(m=>m.visible=$('showCells').checked);
 $('zx').oninput=()=>{zx=+$('zx').value;applyZX()};
-resize(); load(new URLSearchParams(location.search).get('stack')||'s2');
+resize(); load(new URLSearchParams(location.search).get('stack')||'f5');
 (function tick(){requestAnimationFrame(tick); if($('spin').checked){world.rotation.z+=0.002} O.update(); R.render(S,C)})();
 </script>
 </body>
