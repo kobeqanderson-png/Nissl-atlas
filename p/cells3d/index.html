@@ -62,7 +62,7 @@ input[type=range]{width:100%}
 import * as THREE from './lib/three.module.js';
 import {OrbitControls} from './lib/OrbitControls.js';
 const STACKS=[
- {k:'f5',name:'Measured focal series (20, 0.5 µm)'},{k:'s1',name:'Series 1 (12 planes)'},{k:'s2',name:'Series 2 (7)'},{k:'s3',name:'Series 3 (6)'},{k:'q1',name:'Seq 1 (6)'}];
+ {k:'f5',name:'Measured, 0.5 µm steps (20)'},{k:'f1',name:'Same field, 1 µm steps (12)'},{k:'s1',name:'Series 1 (12 planes)'},{k:'s2',name:'Series 2 (7)'},{k:'s3',name:'Series 3 (6)'},{k:'q1',name:'Seq 1 (6)'}];
 const $=id=>document.getElementById(id);
 const view=$('view');
 const R=new THREE.WebGLRenderer({antialias:true}); R.setPixelRatio(Math.min(devicePixelRatio,2)); view.appendChild(R.domElement);
@@ -107,7 +107,7 @@ async function load(k){
  $('z').max=J.n-1; $('z').value=Math.floor((J.n-1)/2);
  applyZX(); setZ(); stats(); hist();
  C.position.set(0,-J.h*1.15,J.w*0.75); O.target.set(0,0,J.depth*zx/2); O.update();
- $('method').innerHTML=`<b>How this was built.</b> ${J.n} focal planes${k==='f5'?', 0.5 µm apart as set at the focus knob':', taken as '+J.zstep+' µm apart (focus knob 90 to 91.3 per step, as recorded at the scope)'}, ${J.w} × ${J.h} µm field. In each plane a pretrained nucleus/soma detector (StarDist, brightfield model) outlined stained cell bodies, and only outlines that were in sharp focus in that plane were kept. Outlines that overlapped in neighbouring planes were joined into one cell, and the stacked outlines were smoothed into a surface. Volume = in-focus area × plane spacing, summed.<br><br><b>Read with care.</b> Depth resolution is limited by the step size and the out-of-focus blur of brightfield, so top and bottom of each cell are approximate. Cells cut by the section surface or the field edge look smaller than they are. Sizes use the LAS 100x calibration (0.0235 µm per full-resolution pixel); a stage-micrometer check at 100x is still outstanding.`;
+ $('method').innerHTML=`<b>How this was built.</b> ${J.n} focal planes${k==='f5'?', 0.5 µm apart as set at the focus knob':k==='f1'?', 1 µm apart as set at the focus knob. Same field as the 0.5 µm series, imaged on the way down; matching the two passes plane by plane gave 1.75 half-steps per full step (expected 2), so knob steps are even but the two step sizes differ by about 12% in practice':', taken as '+J.zstep+' µm apart (focus knob 90 to 91.3 per step, as recorded at the scope)'}, ${J.w} × ${J.h} µm field. In each plane a pretrained nucleus/soma detector (StarDist, brightfield model) outlined stained cell bodies, and only outlines that were in sharp focus in that plane were kept. Outlines that overlapped in neighbouring planes were joined into one cell, and the stacked outlines were smoothed into a surface. Volume = in-focus area × plane spacing, summed.<br><br><b>Read with care.</b> Depth resolution is limited by the step size and the out-of-focus blur of brightfield, so top and bottom of each cell are approximate. Cells cut by the section surface or the field edge look smaller than they are. Sizes use the LAS 100x calibration (0.0235 µm per full-resolution pixel); a stage-micrometer check at 100x is still outstanding.`;
 }
 function setZ(){
  const z=+$('z').value, url=`data/${cur}_z${z}.jpg`;
