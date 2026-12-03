@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell labeling, 100x focus stacks</title>
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--line:#2a313b;--ink:#e7e9ee;--dim:#9aa3af;--acc:#e8c547}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:grid;grid-template-columns:1fr 330px;height:100vh;overflow:hidden}
+#view{position:relative;overflow:hidden;background:#000;cursor:crosshair}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#stage img{display:block;user-select:none;-webkit-user-drag:none}
+#stage svg{position:absolute;left:0;top:0}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:14px 16px;overflow:auto}
+h1{font-size:17px;margin:0 0 4px}
+.sub{color:var(--dim);font-size:13px;margin:0 0 12px}
+a{color:var(--acc)}
+.lbl{font-size:12px;color:var(--dim);margin:12px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{background:#1f252e;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+button:hover{border-color:#4a5563}
+button.on{border-color:var(--acc);color:var(--acc)}
+.cls button{min-width:130px;text-align:left}
+kbd{font:11px ui-monospace,monospace;background:#0c0f13;border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-right:6px;color:var(--dim)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+input[type=range]{width:100%}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat div{background:#12161b;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.stat b{display:block;font-size:16px}
+.stat span{font-size:12px;color:var(--dim)}
+#hud{position:absolute;left:10px;top:10px;background:rgba(15,18,22,.85);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;pointer-events:none}
+#sel{min-height:40px;font-size:13px;color:var(--dim)}
+.note{font-size:12.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="view"><div id="stage"><img id="img" alt="focal plane"><svg id="ov"></svg></div><div id="hud"></div></div>
+<aside>
+<div class="sub"><a href="../../">Front page</a> · <a href="../cells3d/">3D cells</a></div>
+<h1>Label the outlines</h1>
+<p class="sub">Each outline is one cell the detector rebuilt in 3D. Mark what it really is. Click empty tissue to add a cell it missed. Labels save in this browser; download the file when done.</p>
+
+<div class="lbl">Field</div>
+<div class="row" id="stacks"></div>
+
+<div class="lbl">Focal plane <span id="pl"></span></div>
+<input type="range" id="z" min="0" max="0" value="0">
+<div class="row" style="margin-top:6px"><button id="aif">All in focus</button><button id="fit">Fit view</button></div>
+
+<div class="lbl">Selected</div>
+<div id="sel">Click an outline.</div>
+<div class="row cls" id="cls"></div>
+
+<div class="lbl">Missed cell mode</div>
+<div class="row"><button id="addmode">Add missed cells: off</button></div>
+<p class="note">With it on, a click on tissue drops a point at the current focal plane. Set its class with the keys. Click a point and press Delete to remove it.</p>
+
+<div class="lbl">Progress, this field</div>
+<div class="stat" id="stat"></div>
+
+<div class="lbl">Save</div>
+<div class="row"><button id="dl">Download cell_labels.json</button><button id="ul">Load a file</button><input type="file" id="file" accept=".json" hidden></div>
+<p class="note" id="saved"></p>
+
+<div class="lbl">Keys</div>
+<p class="note"><kbd>N</kbd>neuron <kbd>G</kbd>glia <kbd>D</kbd>duplicate <kbd>X</kbd>not a cell <kbd>U</kbd>clear<br><kbd>Tab</kbd>next unlabeled <kbd>↑</kbd><kbd>↓</kbd>focal plane <kbd>A</kbd>add mode<br>Scroll to zoom, drag to pan.</p>
+<p class="note"><b>Neuron</b>: large pale soma, Nissl substance in the cytoplasm, round nucleus with a nucleolus. <b>Glia</b>: small dark nucleus, little or no visible cytoplasm. <b>Duplicate</b>: a second outline on a cell that already has one; keep the one that fits best. <b>Not a cell</b>: vessel, fold, debris.</p>
+</aside>
+<script>
+const STACKS=[{k:'f5',n:'Rat 18 F, focal.5'},{k:'f1',n:'Rat 18 F, focal (1 µm)'},{k:'m7',n:'Rat 7 M, ser5'},{k:'r4',n:'Rat 7 M, ser4'},{k:'r3',n:'Rat 7 M, ser3'},{k:'r2',n:'Rat 7 M, ser2'}];
+const CLS={n:{t:'Neuron',c:'#e8c547'},g:{t:'Glia',c:'#5aa9ff'},d:{t:'Duplicate',c:'#8a8f98'},x:{t:'Not a cell',c:'#ff5a5a'}};
+const KEY='cell_labels_v1';
+let DB={};try{DB=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const $=id=>document.getElementById(id);
+let K,J,sel=null,addMode=false,zi=-1,sc=1,tx=0,ty=0,PX=1;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));$('saved').textContent='Saved in this browser '+new Date().toLocaleTimeString()}catch(e){$('saved').textContent='Browser storage unavailable; download the file to keep labels.'}}
+function st(){return DB[K]||(DB[K]={labels:{},added:[]})}
+$('stacks').innerHTML=STACKS.map(s=>`<button data-k="${s.k}">${s.n}</button>`).join('');
+$('stacks').onclick=e=>{const k=e.target.dataset.k;if(k)load(k)};
+$('cls').innerHTML=Object.entries(CLS).map(([k,v])=>`<button data-c="${k}"><span class="sw" style="background:${v.c}"></span>${v.t}</button>`).join('')+`<button data-c="">Clear</button>`;
+$('cls').onclick=e=>{const b=e.target.closest('button');if(b)setCls(b.dataset.c)};
+async function load(k){
+  K=k;[...$('stacks').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  J=await (await fetch(`../cells3d/data/${k}_cells.json`)).json();
+  J.cells.forEach(c=>{c.P=[];for(let i=0;i<c.poly.length;i+=2)c.P.push([c.poly[i],c.poly[i+1]])});
+  $('z').max=J.n-1;sel=null;setPlane(-1);fit();draw();
+  history.replaceState(null,'','?field='+k);
+}
+function setPlane(i){zi=i;$('img').src=i<0?`../cells3d/data/${K}_aif.jpg`:`../cells3d/data/${K}_z${i}.jpg`;
+  if(i>=0)$('z').value=i;$('pl').textContent=i<0?'(all in focus)':`${i+1} of ${J.n}, ${J.zs[i].toFixed(1)} µm`;$('aif').classList.toggle('on',i<0);draw()}
+$('z').oninput=e=>setPlane(+e.target.value);$('aif').onclick=()=>setPlane(-1);
+$('img').onload=()=>{PX=$('img').naturalWidth/J.w;const W=$('img').naturalWidth,H=$('img').naturalHeight;$('ov').setAttribute('width',W);$('ov').setAttribute('height',H);$('ov').setAttribute('viewBox',`0 0 ${W} ${H}`);draw()};
+function fit(){const v=$('view').getBoundingClientRect();sc=Math.min(v.width/1024,v.height/768);tx=(v.width-1024*sc)/2;ty=(v.height-768*sc)/2;tf()}
+$('fit').onclick=fit;
+function tf(){$('stage').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`}
+function draw(){
+  if(!J)return;const s=st(),o=[];
+  for(const c of J.cells){
+    const l=s.labels[c.id],col=l?CLS[l].c:'#ffffff',inz=zi<0||(zi>=c.z0&&zi<=c.z1);
+    const pts=c.P.map(p=>(p[0]*PX).toFixed(1)+','+(p[1]*PX).toFixed(1)).join(' ');
+    o.push(`<polygon data-id="${c.id}" points="${pts}" fill="${sel===c.id?'rgba(232,197,71,.18)':'rgba(0,0,0,0.001)'}" stroke="${col}" stroke-width="${sel===c.id?3.5:2}" ${l?'':'stroke-dasharray="6 4"'} opacity="${inz?1:.3}" style="cursor:pointer"/>`);
+    if(l==='x'||l==='d'){const x=c.cx*PX,y=c.cy*PX;o.push(`<path d="M${x-6},${y-6}L${x+6},${y+6}M${x+6},${y-6}L${x-6},${y+6}" stroke="${col}" stroke-width="2.5" pointer-events="none"/>`)}
+  }
+  s.added.forEach((a,i)=>{const col=a.c?CLS[a.c].c:'#fff',x=a.x*PX,y=a.y*PX,inz=zi<0||Math.abs(zi-a.z)<=2;
+    o.push(`<circle data-add="${i}" cx="${x}" cy="${y}" r="${sel==='a'+i?11:8}" fill="none" stroke="${col}" stroke-width="3" opacity="${inz?1:.35}" style="cursor:pointer"/><circle cx="${x}" cy="${y}" r="2.5" fill="${col}" pointer-events="none"/>`)});
+  $('ov').innerHTML=o.join('');
+  const L=Object.values(s.labels),cnt=c=>L.filter(v=>v===c).length;
+  $('stat').innerHTML=`<div><b>${L.length} / ${J.cells.length}</b><span>outlines labeled</span></div><div><b>${s.added.length}</b><span>missed cells added</span></div>`+Object.entries(CLS).map(([k,v])=>`<div><b>${cnt(k)}</b><span>${v.t}</span></div>`).join('');
+  $('hud').innerHTML=`${STACKS.find(x=>x.k===K).n} · ${J.cells.length} outlines · ${zi<0?'all in focus':'plane '+(zi+1)}${addMode?' · <b style="color:#e8c547">adding</b>':''}`;
+  showSel();
+}
+function showSel(){
+  [...$('cls').children].forEach(b=>b.classList.remove('on'));
+  if(sel===null){$('sel').textContent='Click an outline.';return}
+  const s=st();
+  if(typeof sel==='string'){const a=s.added[+sel.slice(1)];if(!a){sel=null;return showSel()}
+    $('sel').innerHTML=`Added point, plane ${a.z+1}. Class: <b>${a.c?CLS[a.c].t:'not set'}</b>`;mark(a.c);return}
+  const c=J.cells.find(c=>c.id===sel),l=s.labels[sel];
+  $('sel').innerHTML=`Outline ${c.id}: widest ${c.dmax} µm, ${c.vol} µm³, planes ${c.z0+1} to ${c.z1+1}. Label: <b>${l?CLS[l].t:'none'}</b>`;mark(l);
+}
+function mark(l){[...$('cls').children].forEach(b=>b.classList.toggle('on',!!l&&b.dataset.c===l))}
+function setCls(c){if(sel===null)return;const s=st();
+  if(typeof sel==='string'){const a=s.added[+sel.slice(1)];a.c=c||null}
+  else{if(c)s.labels[sel]=c;else delete s.labels[sel]}
+  s.t=Date.now();save();draw()}
+function nextUn(){const s=st();const u=J.cells.filter(c=>!s.labels[c.id]).sort((a,b)=>a.cy-b.cy||a.cx-b.cx);
+  if(!u.length){sel=null;draw();return}const c=u[0];sel=c.id;setPlane(c.zb);
+  const v=$('view').getBoundingClientRect();if(sc<1.6){sc=2}tx=v.width/2-c.cx*PX*sc;ty=v.height/2-c.cy*PX*sc;tf();draw()}
+// pointer: pan vs click
+let drag=null;
+$('view').addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,tx,ty,m:false,t:e.target}});
+window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.m=true;if(drag.m){tx=drag.tx+dx;ty=drag.ty+dy;tf()}});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.m)return;
+  const t=d.t;if(t.dataset&&t.dataset.id){sel=+t.dataset.id;draw();return}
+  if(t.dataset&&t.dataset.add!==undefined){sel='a'+t.dataset.add;draw();return}
+  if(!$('view').contains(t)||!J)return;
+  if(addMode){const r=$('view').getBoundingClientRect();const x=(e.clientX-r.left-tx)/sc/PX,y=(e.clientY-r.top-ty)/sc/PX;
+    if(x<0||y<0||x>J.w||y>J.h)return;const s=st();s.added.push({x:+x.toFixed(2),y:+y.toFixed(2),z:zi<0?Math.round((J.n-1)/2):zi,c:null});sel='a'+(s.added.length-1);s.t=Date.now();save();draw()}
+  else{sel=null;draw()}});
+$('view').addEventListener('wheel',e=>{e.preventDefault();const r=$('view').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,f=Math.exp(-e.deltaY*0.0015),n=Math.min(8,Math.max(0.3,sc*f));tx=mx-(mx-tx)*n/sc;ty=my-(my-ty)*n/sc;sc=n;tf()},{passive:false});
+$('addmode').onclick=()=>{addMode=!addMode;$('addmode').textContent='Add missed cells: '+(addMode?'on':'off');$('addmode').classList.toggle('on',addMode);draw()};
+window.addEventListener('keydown',e=>{if(!J)return;const k=e.key.toLowerCase();
+  if(k==='n'||k==='g'||k==='d'||k==='x')setCls(k);else if(k==='u')setCls('');
+  else if(k==='a'){$('addmode').click()}
+  else if(e.key==='Tab'){e.preventDefault();nextUn()}
+  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();let z=zi<0?Math.round((J.n-1)/2):zi+(e.key==='ArrowUp'?-1:1);setPlane(Math.max(0,Math.min(J.n-1,z)))}
+  else if((e.key==='Delete'||e.key==='Backspace')&&typeof sel==='string'){st().added.splice(+sel.slice(1),1);sel=null;save();draw()}});
+$('dl').onclick=()=>{const out={made:new Date().toISOString(),fields:DB};const b=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cell_labels.json';a.click()};
+$('ul').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const o=JSON.parse(await f.text());DB=o.fields||o;save();draw()};
+window.addEventListener('resize',fit);
+load(new URLSearchParams(location.search).get('field')||'r3');
+</script>
+</body>
+</html>
